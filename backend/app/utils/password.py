@@ -5,6 +5,7 @@ pwd_context = CryptContext(
     deprecated = "auto"
 )
 
+# Hash is used to store the password in the database, while verify is used to check if the provided password matches the stored hash.
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
