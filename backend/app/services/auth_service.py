@@ -1,0 +1,81 @@
+from fastapi import HTTPException, status
+
+from app.database.mongodb import db
+
+from app.schemas.auth_schema import(
+    SignupRequest,
+    LoginRequest,
+)
+
+from app.utils.password import(
+    hash__password,
+    verify_password
+)
+from app.core.security import create_access_token
+
+class AuthService:
+    
+    @staticmethod # This means we don't need to create an instance of the class to use this method. We can call it directly on the class itself.
+    async def signup(user: SignupRequest):
+        # Check if the user already exists in the database
+        existing_user = await db.users.find_one({"email": user.email})
+        
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already registered."
+            )
+        
+        # Hash the password before storing it in the database
+        hashed_password = hash__password(user.password)
+        
+        # Create a new user document
+        new_user = {
+            "full_name": user.full_name,
+            "email": user.email,
+            "password": hashed_password
+        }
+        
+        # Insert the new user into the database
+        await db.users.insert_one(new_user)
+        
+        return {
+            "message": "User created successfully"
+            }
+        
+    @staticmethod
+    async def login(user: LoginRequest):
+        # Check if the user exists in the database
+        existing_user = await db.users.find_one(
+            {"email": user.email}
+        )
+        
+        if not existing_user:
+            raise HTTPException(
+                status_code = status.HTTP_401_UNAUTHORIZED,
+                detai = "Invalid email or password."
+            )
+            
+        # Verify the password
+        password_valid = verify_password(
+            user.password,
+            existing_user["password"]
+        )
+        
+        if not password_valid:
+            raise HTTPException(
+                status_code = status.HTTP_401_UNAUTHORIZED,
+                detail = "Invalid email or password."
+            )
+            
+        # Create an access token
+        token = create_access_token(
+            {
+                "sub": existing_user["email"]
+            }
+        )
+        
+        return {
+            "access_token": token,
+            "token_type": "bearer"
+        }
