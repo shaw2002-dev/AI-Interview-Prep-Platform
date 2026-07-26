@@ -8,7 +8,7 @@ from app.schemas.auth_schema import(
 )
 
 from app.utils.password import(
-    hash__password,
+    hash_password,
     verify_password
 )
 from app.core.security import create_access_token
@@ -27,7 +27,7 @@ class AuthService:
             )
         
         # Hash the password before storing it in the database
-        hashed_password = hash__password(user.password)
+        hashed_password = hash_password(user.password)
         
         # Create a new user document
         new_user = {

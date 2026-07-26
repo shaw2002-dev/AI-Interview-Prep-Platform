@@ -1,7 +1,7 @@
 from passlib.context import CryptContext
 
 pwd_context = CryptContext(
-    schemas = ["bcrypt"],
+    schemes = ["bcrypt"],
     deprecated = "auto"
 )
 
