@@ -14,3 +14,7 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str
     
+# To ensure that the password never comes out of the backend, we will not return the password in the response.
+class UserResponse(BaseModel):
+    full_name: str
+    email:EmailStr
