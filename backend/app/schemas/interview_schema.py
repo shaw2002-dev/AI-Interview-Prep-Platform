@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel, Field
+from typing import List
 
 class CreateInterviewRequest(BaseModel):
     job_role: str = Field(..., min_length=2, max_length=100)
@@ -17,4 +18,22 @@ class InterviewResponse(BaseModel):
     total_questions: int
     status: str
     created_at: datetime
+    
+class InterviewHistoryResponse(BaseModel):
+    id: str
+    job_role: str
+    difficulty: str
+    status: str
+    created_at: datetime
+    
+class InterviewDetailResponse(BaseModel):
+    id: str
+    job_role: str
+    difficulty: str
+    total_questions: int
+    status: str
+    created_at: datetime
+    
+class MessageResponse(BaseModel):
+    message: str
     
