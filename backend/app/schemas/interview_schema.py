@@ -37,3 +37,11 @@ class InterviewDetailResponse(BaseModel):
 class MessageResponse(BaseModel):
     message: str
     
+# Using this instead of dict because it provides better validation and serialization capabilities.
+class InterviewQuestion(BaseModel):
+    question_number: int
+    question: str
+    
+class GenerateQuestionsResponse(BaseModel):
+    interview_id: str
+    questions: list[InterviewQuestion] # Using List because an interview can have multiple questions.

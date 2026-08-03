@@ -1,0 +1,34 @@
+import httpx
+
+from app.core.config import ML_API
+
+class MLClient:
+    
+    @staticmethod
+    
+# This function is responsible for generating interview questions based on the provided job role, difficulty level, and total number of questions. 
+    async def generate_questions(
+        job_role: str,
+        difficulty: str,
+        total_questions: int
+    ):
+# The payload is a dictionary that contains the job role, difficulty level, and total number of questions for the interview. 
+# This payload will be sent to the ML API to generate interview questions based on the provided parameters.
+        payload = {
+            "job_role": job_role,
+            "difficulty": difficulty,
+            "total_questions": total_questions
+        }
+ 
+        async with httpx.AsyncClient(
+            timeout = 30 # Setting a timeout of 30 seconds for the request to the ML API. This ensures that if the API takes longer than 30 seconds to respond, the request will be aborted and an error will be raised.
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/generate_questions",
+                json = payload
+            )
+         
+            response.raise_for_status()
+            
+            return response.json()

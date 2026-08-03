@@ -7,7 +7,8 @@ from app.schemas.interview_schema import(
     InterviewResponse,
     InterviewHistoryResponse,
     InterviewDetailResponse,
-    MessageResponse
+    MessageResponse,
+    GenerateQuestionsResponse
 )
 
 from app.services.interview_service import InterviewService
@@ -70,6 +71,20 @@ async def delete_interview(
     current_user: str = Depends(get_current_user)
 ):
     return await InterviewService.delete_interview(
+        interview_id,
+        current_user
+    )
+    
+@router.post(
+    "/{interview_id}/generate-questions",
+    response_model = GenerateQuestionsResponse
+)
+
+async def generate_questions(
+    interview_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.generate_questions(
         interview_id,
         current_user
     )
