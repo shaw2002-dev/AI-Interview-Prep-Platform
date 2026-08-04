@@ -3,12 +3,15 @@ from typing import List
 
 from app.core.security import get_current_user
 from app.schemas.interview_schema import(
+    CompleteInterviewResponse,
     CreateInterviewRequest,
     InterviewResponse,
     InterviewHistoryResponse,
     InterviewDetailResponse,
     MessageResponse,
-    GenerateQuestionsResponse
+    GenerateQuestionsResponse,
+    SubmitAnswerRequest,
+    AnswerEvaluationResponse
 )
 
 from app.services.interview_service import InterviewService
@@ -68,7 +71,7 @@ async def get_interview(
 
 async def delete_interview(
     interview_id: str,
-    current_user: str = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user) # this is a dependency injection that will get the current user from the request and pass it to the function.
 ):
     return await InterviewService.delete_interview(
         interview_id,
@@ -85,6 +88,36 @@ async def generate_questions(
     current_user: dict = Depends(get_current_user)
 ):
     return await InterviewService.generate_questions(
+        interview_id,
+        current_user
+    )
+
+@router.post(
+    "/{interview_id}/answer",
+    response_model = AnswerEvaluationResponse
+)
+
+async def submit_answer(
+    interview_id: str,
+    request: SubmitAnswerRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.submit_answer(
+        interview_id,
+        request,
+        current_user
+    )
+    
+@router.post(
+    "/{interview_id}/complete",
+    response_model = CompleteInterviewResponse
+)
+
+async def complete_interview(
+    interview_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.complete_interview(
         interview_id,
         current_user
     )

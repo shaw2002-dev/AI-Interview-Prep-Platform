@@ -45,3 +45,19 @@ class InterviewQuestion(BaseModel):
 class GenerateQuestionsResponse(BaseModel):
     interview_id: str
     questions: list[InterviewQuestion] # Using List because an interview can have multiple questions.
+    
+class SubmitAnswerRequest(BaseModel):
+    question_number: int = Field(..., ge=1) # Using Field to enforce that the question number must be greater than or equal to 1.
+    answer: str = Field(..., min_length=5, max_length=5000)
+    
+class AnswerEvaluationResponse(BaseModel):
+    question_number: int
+    score: int
+    feedback: str
+    
+class CompleteInterviewResponse(BaseModel):
+    interview_id: str
+    total_score: int
+    max_score: int
+    percentage: float
+    overall_feedback: str

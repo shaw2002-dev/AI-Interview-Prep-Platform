@@ -5,13 +5,16 @@ from bson import ObjectId
 from app.database.mongodb import db
 from app.clients.ml_client import MLClient
 from app.schemas.interview_schema import (
+    AnswerEvaluationResponse,
+    CompleteInterviewResponse,
     CreateInterviewRequest,
     InterviewResponse,
     InterviewHistoryResponse,
     InterviewDetailResponse,
     MessageResponse,
     GenerateQuestionsResponse,
-    InterviewQuestion
+    InterviewQuestion,
+    SubmitAnswerRequest
 )
 
 class InterviewService:
@@ -191,4 +194,124 @@ class InterviewService:
         return GenerateQuestionsResponse(
             interview_id = interview_id,
             questions = questions
+        )
+    
+# SUBMIT ANSWERS    
+    @staticmethod
+    async def submit_answer(
+        interview_id: str,
+        request: SubmitAnswerRequest,
+        current_user: dict
+    ) -> AnswerEvaluationResponse:
+        
+        interview = await InterviewService._get_owned_interview(
+            interview_id,
+            current_user
+        )
+        
+        selected_question = None
+        
+        for question in interview["questions"]:
+            
+            if(
+                question["question_number"] == request.question_number
+            ):
+                selected_question = question
+                break
+            
+        if selected_question is None:
+            raise HTTPException(
+                status_code  = 404,
+                detail = "Question not found."
+            )
+                
+        evaluation = await MLClient.evaluate_answer(
+            job_role = interview["job_role"],
+            difficulty = interview["difficulty"],
+            question = selected_question["question"],
+            answer = request.answer
+        )
+            
+        selected_question["answer"] = request.answer
+        selected_question["score"] = evaluation["score"]
+        selected_question["feedback"] = evaluation["feedback"]
+            
+        await db.interviews.update_one(
+            {
+                "_id": interview["_id"]
+            },
+            {
+                "$set": {
+                    "questions": interview["questions"]
+                }
+            }
+        )
+            
+        return AnswerEvaluationResponse(
+            question_number = request.question_number,
+            score = evaluation["score"],
+            feedback = evaluation["feedback"]
+        )
+     
+# COMPLETE INTERVIEW   
+    @staticmethod
+    async def complete_interview(
+        interview_id: str,
+        current_user: dict
+    ) -> CompleteInterviewResponse:
+        
+        interview = await InterviewService._get_owned_interview(
+            interview_id,
+            current_user 
+        )
+        
+        for question in interview["questions"]:
+            
+            if "score" not in question:
+                raise HTTPException(
+                    status_code = 400,
+                    detail = "Interview is not finished yet."
+                )
+                
+        total_score = sum(
+            question["score"]
+            for question in interview["questions"]
+        )
+        
+        max_score = len(
+            interview["questions"]
+        ) * 10
+        
+        percentage = round(
+            (total_score/ max_score) * 100, 2
+        )
+        
+        feedback = await MLClient.generate_final_feedback(
+            job_role = interview["job_role"],
+            questions = interview["questions"]
+        )
+        
+        await db.interviews.update_one(
+            {
+                "_id": interview["_id"]
+            },
+            {
+                "$set": {
+                    "status": "completed",
+                    "total_score": total_score,
+                    "max_score": max_score,
+                    "percentage": percentage,
+                    "overall_feedback": feedback["overall_feedback"],
+                    "completed_at": datetime.now(timezone.utc)
+                }
+            }
+        )
+# This function returns a CompleteInterviewResponse object that includes the interview ID, total score, maximum score, percentage, and overall feedback. 
+# This response is sent back to the client when the interview is completed.
+        return CompleteInterviewResponse(
+            interview_id = interview_id,
+            total_score = total_score,
+            max_score = max_score,
+            percentage = percentage,
+            overall_feedback = feedback["overall_feedback"]
         )

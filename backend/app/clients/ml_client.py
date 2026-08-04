@@ -32,3 +32,58 @@ class MLClient:
             response.raise_for_status()
             
             return response.json()
+        
+    @staticmethod
+
+# This function is responsible for evaluating the answer provided by the user for a specific interview question.  
+    async def evaluate_answer(
+        job_role: str,
+        difficulty: str,
+        question: str,
+        answer: str
+    ):
+        
+        payload = {
+            "job_role": job_role,
+            "difficulty": difficulty,
+            "question": question,
+            "answer": answer
+        }
+        
+        async with httpx.AsyncClient(
+            timeout = 30
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/evaluate-answer",
+                json = payload
+            )
+            
+            response.raise_for_status()
+            
+            return response.json()
+        
+    @staticmethod
+# This function is responsible for generating final feedback for the interview based on the job role and the list of questions and answers provided by the user.
+    async def generate_final_feedback(
+        job_role: str,
+        questions: list
+    ):
+        
+        payload = {
+            "job_role": job_role,
+            "questions": questions
+        }
+        
+        async with httpx.AsyncClient(
+            timeout = 30
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/generate-final-feedback",
+                json = payload
+            )
+            
+            response.raise_for_status
+            
+            return response.json()
