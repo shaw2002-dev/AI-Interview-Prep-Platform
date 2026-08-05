@@ -8,13 +8,15 @@ from app.schemas.interview_schema import (
     AnswerEvaluationResponse,
     CompleteInterviewResponse,
     CreateInterviewRequest,
+    InterviewReportResponse,
     InterviewResponse,
     InterviewHistoryResponse,
     InterviewDetailResponse,
     MessageResponse,
     GenerateQuestionsResponse,
     InterviewQuestion,
-    SubmitAnswerRequest
+    SubmitAnswerRequest,
+    QuestionReport
 )
 
 class InterviewService:
@@ -314,4 +316,46 @@ class InterviewService:
             max_score = max_score,
             percentage = percentage,
             overall_feedback = feedback["overall_feedback"]
+        )
+      
+# GET INTERVIEW REPORT  
+    @staticmethod
+    async def get_report(
+        interview_id: str,
+        current_user: dict
+    ) -> InterviewReportResponse:
+        
+        interview = await InterviewService._get_owned_interview(
+            interview_id,
+            current_user
+        )
+        
+        if interview["status"] != "completed":
+            raise HTTPException(
+                status_code = 400,
+                detail = "Interview is not completed yet."
+            )
+            
+        question_reports = [
+            QuestionReport(
+                question_number = q["question_number"],
+                question = q["question"],
+                answer = q["answer"],
+                score = q["score"],
+                feedback = q["feedback"]
+            )
+            for q in interview["questions"]
+        ]
+        
+        return InterviewReportResponse(
+            interview_id = str(interview["_id"]),
+            job_role = interview["job_role"],
+            difficulty = interview["difficulty"],
+            total_questions = interview["total_questions"],
+            total_score = interview["total_score"],
+            max_score = interview["max_score"],
+            percentage = interview["percentage"],
+            overall_feedback = interview["overall_feedback"],
+            completed_at = interview["completed_at"],
+            questions = question_reports
         )

@@ -5,6 +5,7 @@ from app.core.security import get_current_user
 from app.schemas.interview_schema import(
     CompleteInterviewResponse,
     CreateInterviewRequest,
+    InterviewReportResponse,
     InterviewResponse,
     InterviewHistoryResponse,
     InterviewDetailResponse,
@@ -118,6 +119,20 @@ async def complete_interview(
     current_user: dict = Depends(get_current_user)
 ):
     return await InterviewService.complete_interview(
+        interview_id,
+        current_user
+    )
+    
+@router.get(
+    "/{interview_id}/report",
+    response_model = InterviewReportResponse
+)
+
+async def get_report(
+    interview_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.get_report(
         interview_id,
         current_user
     )

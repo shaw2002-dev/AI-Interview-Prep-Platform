@@ -5,6 +5,9 @@ from app.routes.users import router as users_router
 from app.routes.interviews import(
     router as interview_router
 )
+from app.routes.resumes import(
+    router as resume_router
+)
 
 app = FastAPI(
     title = "AI Interview Preparation Platform API",
@@ -16,6 +19,7 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(interview_router)
+app.include_router(resume_router)
 # @app.get is called a decorator, it tells FastAPI that the function immediately following is to be registered as handling requests that go to the path specified ("/" in this case).
 # The function name can be anything you want, but it is common to use "root" for the root endpoint. 
 # The function must be async and return a dictionary, which will be converted to JSON and sent back to the client.

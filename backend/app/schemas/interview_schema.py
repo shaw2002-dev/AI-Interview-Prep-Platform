@@ -61,3 +61,23 @@ class CompleteInterviewResponse(BaseModel):
     max_score: int
     percentage: float
     overall_feedback: str
+    
+# This class is used to define the structure of the response that will be sent back to the client when an interview report is generated.
+class QuestionReport(BaseModel):
+    question_number: int
+    question: str
+    answer: str
+    score: int
+    feedback: str
+    
+class InterviewReportResponse(BaseModel):
+    interview_id: str
+    job_role: str
+    difficulty: str
+    total_questions: int
+    total_score: int
+    max_score: int
+    percentage: float
+    overall_feedback: str
+    completed_at: datetime
+    questions: List[QuestionReport] # Using List because an interview report can have multiple questions.
