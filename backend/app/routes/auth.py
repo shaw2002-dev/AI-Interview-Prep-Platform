@@ -1,8 +1,8 @@
-from fastapi import APIRouter 
+from fastapi import APIRouter,Depends
+from fastapi.security import OAuth2PasswordRequestForm
 
 from app.schemas.auth_schema import (
     SignupRequest,
-    LoginRequest,
     TokenResponse
 )
 
@@ -18,5 +18,8 @@ async def signup(user: SignupRequest):
     return await AuthService.signup(user) 
 
 @router.post("/login", response_model = TokenResponse) #response_model is used to specify the expected response model for the endpoint, which will be used for validation and documentation purposes.
-async def login(user: LoginRequest):
-    return await AuthService.login(user)
+async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    return await AuthService.login(
+        email = form_data.username,
+        password = form_data.password
+    )

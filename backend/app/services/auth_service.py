@@ -3,8 +3,7 @@ from fastapi import HTTPException, status
 from app.database.mongodb import db
 
 from app.schemas.auth_schema import(
-    SignupRequest,
-    LoginRequest,
+    SignupRequest
 )
 
 from app.utils.password import(
@@ -44,21 +43,21 @@ class AuthService:
             }
         
     @staticmethod
-    async def login(user: LoginRequest):
+    async def login(email: str, password: str):
         # Check if the user exists in the database
         existing_user = await db.users.find_one(
-            {"email": user.email}
+            {"email": email}
         )
         
         if not existing_user:
             raise HTTPException(
                 status_code = status.HTTP_401_UNAUTHORIZED,
-                detai = "Invalid email or password."
+                detail = "Invalid email or password."
             )
             
         # Verify the password
         password_valid = verify_password(
-            user.password,
+            password,
             existing_user["password"]
         )
         

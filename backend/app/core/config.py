@@ -7,7 +7,7 @@ load_dotenv()
 
 # Get the environment variables
  
-MONGO_URL = os.getenv("MONGO_URL")
+MONGODB_URI = os.getenv("MONGODB_URI")
 
 DATABASE_NAME = os.getenv("DATABASE_NAME")
 
