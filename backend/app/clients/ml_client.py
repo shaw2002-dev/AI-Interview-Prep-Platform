@@ -87,3 +87,53 @@ class MLClient:
             response.raise_for_status
             
             return response.json()
+        
+    @staticmethod
+    
+    async def parse_resume(
+        file_path: str
+    ):
+        
+        payload = {
+            "file_path": file_path
+        }
+        
+        async with httpx.AsyncClient(
+            timeout = 30
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/parse-resume",
+                json = payload
+        )
+        
+        response.json()
+        
+    @staticmethod
+    
+    async def generate_resume_questions(
+        job_role: str,
+        difficulty: str,
+        total_questions: int,
+        resume_data: dict
+    ):
+        
+        payload = {
+            "job_role": job_role,
+            "difficulty": difficulty,
+            "total_questions": total_questions,
+            "resume": resume_data
+        }
+        
+        async with httpx.AsyncClient(
+            timeout = 30
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/generate-resume-questions",
+                json = payload
+            )
+            
+            response.raise_for_status()
+            
+            return response.json()

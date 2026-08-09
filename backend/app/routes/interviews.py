@@ -136,3 +136,17 @@ async def get_report(
         interview_id,
         current_user
     )
+    
+@router.post(
+    "/{interview_id}/generate-resume-questions",
+    response_model = GenerateQuestionsResponse
+)
+
+async def generate_resume_questions(
+    interview_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.generate_resume_questions(
+        interview_id,
+        current_user
+    )

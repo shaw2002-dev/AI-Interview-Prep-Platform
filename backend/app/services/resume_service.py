@@ -3,7 +3,13 @@ from datetime import datetime, timezone
 
 from fastapi import HTTPException, UploadFile
 
-from app.schemas.resume_schema import ResumeUploadResponse
+from app.database.mongodb import db
+from app.clients.ml_client import MLClient
+from app.schemas.resume_schema import(
+    ResumeUploadResponse,
+    ResumeParseResponse,
+    ResumeData
+    ) 
 
 
 class ResumeService:
@@ -49,4 +55,35 @@ class ResumeService:
             file_name=filename,
             uploaded_at=datetime.now(timezone.utc),
             message="Resume uploaded successfully.",
+        )
+        
+    @staticmethod
+    async def parse_resume(
+        current_user: dict
+    ):
+        resume = await db.resumes.find_one(
+            {
+                "user_email": current_user["email"]
+            }
+        )
+        
+        parsed = await MLClient.parse_resume(
+            resume["file_path"]
+        )
+        
+        await db.resumes.update_one(
+            {
+                "_id": resume["_id"]
+            },
+            {
+                "$set": parsed
+            }
+        )
+        
+        return ResumeParseResponse(
+            message = "Resume parsed successfully.",
+            
+            resume = ResumeData(
+                **parsed # 
+            )
         )

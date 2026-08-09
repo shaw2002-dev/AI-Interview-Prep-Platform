@@ -41,6 +41,7 @@ class MessageResponse(BaseModel):
 class InterviewQuestion(BaseModel):
     question_number: int
     question: str
+    topic: str
     
 class GenerateQuestionsResponse(BaseModel):
     interview_id: str
@@ -66,6 +67,7 @@ class CompleteInterviewResponse(BaseModel):
 class QuestionReport(BaseModel):
     question_number: int
     question: str
+    topic: str
     answer: str
     score: int
     feedback: str

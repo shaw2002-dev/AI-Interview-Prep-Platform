@@ -340,6 +340,7 @@ class InterviewService:
             QuestionReport(
                 question_number = q["question_number"],
                 question = q["question"],
+                topic = q["topic"],
                 answer = q["answer"],
                 score = q["score"],
                 feedback = q["feedback"]
@@ -358,4 +359,82 @@ class InterviewService:
             overall_feedback = interview["overall_feedback"],
             completed_at = interview["completed_at"],
             questions = question_reports
+        )
+     
+# GENERATE RESUME BASED QUESTIONS   
+    @staticmethod
+    async def generate_resume_questions(
+        interview_id: str,
+        current_user: dict
+    ) -> GenerateQuestionsResponse:
+        
+        interview = await InterviewService._get_owned_interview(
+            interview_id,
+            current_user
+        )
+        
+        resume = await db.resumes.find_one(
+            {
+                "user_email": current_user["email"]
+            }
+        )
+        
+        if resume is None:
+            raise HTTPException(
+                status_code = 404,
+                detail = "No resume found. Please upload a resume first."
+            )
+            
+        if not resume.get("skills"):
+            raise HTTPException(
+                status_code = 404,
+                detail = "Resume has not been parsed yet."
+            )
+            
+        resume_data = {
+            "name": resume.get("name", ""),
+            "skills": resume.get("skills", []),
+            "projects": resume.get("projects", []),
+            "experience": resume.get("experience", []),
+            "education": resume.get("education", [])
+        }
+        
+        ml_response = await MLClient.generate_resume_questions(
+            job_role = interview["job_role"],
+            difficulty = interview["difficulty"],
+            total_questions = interview["total_questions"],
+            resume_data = resume_data
+        )
+        
+        if "questions" not in ml_response:
+            raise HTTPException(
+                status_code = 502,
+                detail = "Invalid response from ML service."
+            )
+            
+        await db.interviews.update_one(
+            {
+                "_id": interview["_id"]
+            },
+            {
+                "$set": {
+                    "status": "in_progress",
+                    "questions": ml_response["questions"],
+                    "interview_type": "resume_based"
+                }
+            }
+        )
+        
+        questions = [
+            InterviewQuestion(
+                question_number = q["question_number"],
+                question = q["question"],
+                topic = q["topic"]
+            )
+            for q in ml_response["questions"]
+        ]
+        
+        return GenerateQuestionsResponse(
+            interview_id = interview_id,
+            questions = questions
         )
