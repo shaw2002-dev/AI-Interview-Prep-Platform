@@ -137,3 +137,30 @@ class MLClient:
             response.raise_for_status()
             
             return response.json()
+        
+    @staticmethod
+    
+    async def generate_targeted_questions(
+        topic: str,
+        difficulty: str,
+        total_questions: int
+    ):
+        
+        payload = {
+            "topic": topic,
+            "difficulty": difficulty,
+            "total_questions": total_questions
+        }
+        
+        async with httpx.AsyncClient(
+            timeout = 30,
+        ) as client:
+            
+            response = await client.post(
+                f"{ML_API}/generate-targeted-questions",
+                json = payload
+            )
+            
+            response.raise_for_status()
+            
+            return response.json()

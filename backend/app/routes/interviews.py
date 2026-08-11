@@ -15,6 +15,11 @@ from app.schemas.interview_schema import(
     AnswerEvaluationResponse
 )
 
+from app.schemas.targeted_interview_schema import(
+    TargetedInterviewRequest,
+    TargetedInterviewResponse
+)
+
 from app.services.interview_service import InterviewService
 
 router = APIRouter(
@@ -147,6 +152,34 @@ async def generate_resume_questions(
     current_user: dict = Depends(get_current_user)
 ):
     return await InterviewService.generate_resume_questions(
+        interview_id,
+        current_user
+    )
+    
+@router.post(
+    "/targeted",
+    response_model = TargetedInterviewResponse
+)
+
+async def create_targeted_interview(
+    request: TargetedInterviewRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.create_targeted_interview(
+        request,
+        current_user
+    )
+    
+@router.post(
+    "/{interview_id}/generate-targeted-questions",
+    response_model = GenerateQuestionsResponse
+)
+
+async def generate_targeted_questions(
+    interview_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.generate_targeted_questions(
         interview_id,
         current_user
     )

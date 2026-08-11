@@ -19,6 +19,11 @@ from app.schemas.interview_schema import (
     QuestionReport
 )
 
+from app.schemas.targeted_interview_schema import(
+    TargetedInterviewRequest,
+    TargetedInterviewResponse
+)
+
 class InterviewService:
     
     @staticmethod
@@ -188,7 +193,8 @@ class InterviewService:
         questions = [
             InterviewQuestion(
                 question_number = q["question_number"],
-                question = q["question"]
+                question = q["question"],
+                topic = q["topic"]
             )
             for q in ml_response["questions"]
         ]
@@ -421,6 +427,90 @@ class InterviewService:
                     "status": "in_progress",
                     "questions": ml_response["questions"],
                     "interview_type": "resume_based"
+                }
+            }
+        )
+        
+        questions = [
+            InterviewQuestion(
+                question_number = q["question_number"],
+                question = q["question"],
+                topic = q["topic"]
+            )
+            for q in ml_response["questions"]
+        ]
+        
+        return GenerateQuestionsResponse(
+            interview_id = interview_id,
+            questions = questions
+        )
+     
+# GENERATE WEAK TOPIC BASED QUESTIONS   
+    @staticmethod
+    async def create_targeted_interview(
+        request: TargetedInterviewRequest,
+        current_user: dict
+    ) -> TargetedInterviewResponse:
+        
+        interview_data = {
+            "user_email": current_user["email"],
+            "job_role": None,
+            "topic": request.topic,
+            "difficulty": request.difficulty,
+            "total_questions": request.total_questions,
+            "status": "created",
+            "interview_type": "targeted",
+            "questions": [],
+            "created_at": datetime.now(timezone.utc)
+        }
+        
+        result = await db.interviews.insert_one(
+            interview_data
+        )
+        
+        interview_id = str(
+            result.inserted_id
+        )
+        
+        return TargetedInterviewResponse(
+            interview_id = interview_id,
+            topic = request.topic,
+            difficulty = request.difficulty,
+            total_questions = request.total_questions,
+            status = "created"
+        )
+        
+    @staticmethod
+    async def generate_targeted_questions(
+        interview_id: str,
+        current_user: dict
+    ) -> GenerateQuestionsResponse:
+        
+        interview = await InterviewService._get_owned_interview(
+            interview_id,
+            current_user
+        )
+        
+        ml_response = await MLClient.generate_targeted_questions(
+            topic = interview["topic"],
+            difficulty = interview["difficulty"],
+            total_questions = interview["total_questions"]
+        )
+        
+        if "questions" not in ml_response:
+            raise HTTPException(
+                status_code = 502,
+                detail = "Invalid response from ML service."
+            )
+            
+        await db.interviews.update_one(
+            {
+                "_id": interview["_id"]
+            },
+            {
+                "$set": {
+                    "questions": ml_response["questions"],
+                    "status": "in_progress"
                 }
             }
         )
