@@ -1,7 +1,14 @@
+import 'package:android_app/controllers/controller_binding.dart';
 import 'package:android_app/core/constants/app_constants.dart';
 import 'package:android_app/core/theme/app_theme.dart';
+import 'package:android_app/screens/auth/login_screen.dart';
+import 'package:android_app/screens/auth/register_screen.dart';
+import 'package:android_app/screens/auth/splash_screen.dart';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'controllers/auth_controller.dart';
 
 void main() {
   runApp(const AIInterviewPrepApp());
@@ -12,32 +19,73 @@ class AIInterviewPrepApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomePlaceholderscreen(),
+      initialBinding: ControllerBinding(),
+      initialRoute: '/splash',
+
+      getPages: [
+
+        GetPage(name: '/splash',
+            page: () => const SplashScreen()
+        ),
+
+        GetPage(name: '/login',
+            page: () => const LoginScreen()
+        ),
+
+        GetPage(name: '/register',
+            page: () => const RegisterScreen()
+        ),
+
+        GetPage(name: '/home', page: () => const PlaceholderScreen(
+          title: 'Home Screen'
+        ))
+      ],
     );
   }
 }
 
-class HomePlaceholderscreen extends StatelessWidget {
-  const HomePlaceholderscreen({super.key});
+class PlaceholderScreen extends StatelessWidget {
+  final String title;
+
+  const PlaceholderScreen({super.key, required this.title});
 
   @override
   Widget build(BuildContext context){
+    final isHome = title == 'Home Screen';
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.appName),
+        title: Text(title),
       ),
-      body: const Center(
-        child: Text(
-          'AI Interview Prep Platform',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold
-          ),
-        )
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            if (isHome) ...[
+              const SizedBox(height: 24),
+
+              ElevatedButton.icon(
+                onPressed: () {
+                  Get.find<AuthController>().logout();
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
