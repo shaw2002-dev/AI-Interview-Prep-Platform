@@ -1,0 +1,890 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../controllers/dashboard_controller.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimensions.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../models/dashboard_model.dart';
+import '../../widgets/ai_background.dart';
+import '../widgets/dashboard_skeleton.dart';
+import '../widgets/performance_chart.dart';
+
+class DashboardScreen extends StatelessWidget {
+  DashboardScreen({super.key});
+
+  final DashboardController controller =
+  Get.find<DashboardController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AiBackground(
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: controller.refreshDashboard,
+            child: Obx(
+                  () {
+                    if (controller.isLoading.value &&
+                        controller.dashboard.value == null) {
+                      return const DashboardSkeleton();
+                    }
+
+                if (controller.errorMessage.value.isNotEmpty &&
+                    controller.dashboard.value == null) {
+                  return _buildErrorState();
+                }
+
+                final data = controller.dashboard.value;
+
+                if (data == null) {
+                  return _buildEmptyState();
+                }
+
+                return _buildDashboard(
+                  context,
+                  data,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboard(
+      BuildContext context,
+      DashboardModel data,
+      ) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1000;
+
+        final horizontalPadding =
+        constraints.maxWidth < 600
+            ? 20.0
+            : constraints.maxWidth < 1000
+            ? 40.0
+            : 70.0;
+
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: 28,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppDimensions.maxContentWidth,
+              ),
+              child: Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  _buildTopBar(context),
+
+                  const SizedBox(height: 32),
+
+                  _buildHeroCard(context),
+
+                  const SizedBox(height: 24),
+
+                  _buildStats(
+                    context,
+                    data,
+                    isDesktop,
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  if (isDesktop)
+                    _buildDesktopContent(
+                      context,
+                      data,
+                    )
+                  else
+                    _buildMobileContent(
+                      context,
+                      data,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTopBar(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AI Interview Prep',
+                style: AppTextStyles.heading2.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+
+              const SizedBox(height: 5),
+
+              const Text(
+                'Your interview journey',
+                style: AppTextStyles.body,
+              ),
+            ],
+          ),
+        ),
+
+        Container(
+          height: 46,
+          width: 46,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(
+              AppDimensions.radiusMedium,
+            ),
+            border: Border.all(
+              color: AppColors.border,
+            ),
+          ),
+          child: const Icon(
+            Icons.person_outline_rounded,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeroCard(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF5146D8),
+            AppColors.primary,
+            Color(0xFF00B8E6),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusExtraLarge,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(
+              alpha: 0.22,
+            ),
+            blurRadius: 35,
+            offset: const Offset(0, 18),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -35,
+            top: -50,
+            child: Container(
+              height: 170,
+              width: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(
+                    alpha: 0.08,
+                  ),
+                  width: 25,
+                ),
+              ),
+            ),
+          ),
+
+          Positioned(
+            right: 35,
+            bottom: -60,
+            child: Container(
+              height: 110,
+              width: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(
+                    alpha: 0.07,
+                  ),
+                  width: 18,
+                ),
+              ),
+            ),
+          ),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 650;
+
+              final content = Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(
+                        alpha: 0.14,
+                      ),
+                      borderRadius:
+                      BorderRadius.circular(30),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 7),
+                        Text(
+                          'AI INTERVIEW COACH',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  Text(
+                    'Turn practice into\ninterview confidence.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: isWide ? 34 : 28,
+                      fontWeight: FontWeight.w800,
+                      height: 1.08,
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  const SizedBox(
+                    width: 500,
+                    child: Text(
+                      'Practice realistic interviews, track your performance, and identify where you can improve.',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      // We will connect this to the
+                      // interview module later.
+                    },
+                    icon: const Icon(
+                      Icons.play_arrow_rounded,
+                    ),
+                    label: const Text(
+                      'Start Interview',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor:
+                      AppColors.primary,
+                      minimumSize: const Size(
+                        180,
+                        50,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius.circular(
+                          14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+
+              if (isWide) {
+                return SizedBox(
+                  width: constraints.maxWidth * 0.72,
+                  child: content,
+                );
+              }
+
+              return content;
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStats(
+      BuildContext context,
+      DashboardModel data,
+      bool isDesktop,
+      ) {
+    final stats = [
+      _StatData(
+        title: 'Total Interviews',
+        value: '${data.totalInterviews}',
+        icon: Icons.mic_none_rounded,
+      ),
+
+      _StatData(
+        title: 'Completed',
+        value: '${data.completedInterviews}',
+        icon: Icons.check_circle_outline_rounded,
+      ),
+
+      _StatData(
+        title: 'Average Score',
+        value: '${data.averageScore.toStringAsFixed(1)}%',
+        icon: Icons.analytics_outlined,
+      ),
+
+      _StatData(
+        title: 'Best Score',
+        value: '${data.bestScore.toStringAsFixed(1)}%',
+        icon: Icons.emoji_events_outlined,
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 800
+            ? 4
+            : constraints.maxWidth >= 500
+            ? 2
+            : 1;
+
+        final itemWidth =
+            (constraints.maxWidth -
+                ((columns - 1) * 12)) /
+                columns;
+
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: stats.map(
+                (stat) {
+              return SizedBox(
+                width: itemWidth,
+                child: _buildStatCard(stat),
+              );
+            },
+          ).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildInsights(DashboardModel data) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Your Practice Insights',
+            style: AppTextStyles.heading3,
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'A quick look at your interview activity.',
+            style: AppTextStyles.caption,
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.quiz_outlined,
+                  value:
+                  '${data.totalQuestionsAnswered}',
+                  label: 'Questions answered',
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.description_outlined,
+                  value:
+                  '${data.resumeBasedInterviews}',
+                  label: 'Resume-based',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInsightItem({
+    required IconData icon,
+    required String value,
+    required String label,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusMedium,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 42,
+            width: 42,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(
+                alpha: 0.08,
+              ),
+              borderRadius: BorderRadius.circular(
+                12,
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: AppTextStyles.heading3,
+                ),
+
+                const SizedBox(height: 3),
+
+                Text(
+                  label,
+                  style: AppTextStyles.caption,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard(_StatData stat) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(
+              alpha: 0.025,
+            ),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 42,
+            width: 42,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.primary.withValues(
+                    alpha: 0.12,
+                  ),
+                  AppColors.accent.withValues(
+                    alpha: 0.08,
+                  ),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(
+                12,
+              ),
+            ),
+            child: Icon(
+              stat.icon,
+              color: AppColors.primary,
+              size: 21,
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          Text(
+            stat.value,
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          Text(
+            stat.title,
+            style: AppTextStyles.caption,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopContent(
+      BuildContext context,
+      DashboardModel data,
+      ) {
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment:
+          CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: _buildPerformanceCard(data),
+            ),
+
+            const SizedBox(width: 20),
+
+            Expanded(
+              flex: 2,
+              child: _buildRecentInterviews(data),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 20),
+
+        _buildInsights(data),
+      ],
+    );
+  }
+
+  Widget _buildMobileContent(
+      BuildContext context,
+      DashboardModel data,
+      ) {
+    return Column(
+      children: [
+        _buildPerformanceCard(data),
+
+        const SizedBox(height: 20),
+
+        _buildRecentInterviews(data),
+
+        const SizedBox(height: 20),
+
+        _buildInsights(data),
+      ],
+    );
+  }
+
+  Widget _buildPerformanceCard(
+      DashboardModel data,
+      ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Performance Trend',
+            style: AppTextStyles.heading3,
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Your completed interview scores',
+            style: AppTextStyles.caption,
+          ),
+
+          const SizedBox(height: 24),
+
+          _buildPerformanceChart(
+            data.performanceTrend,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPerformanceChart(
+      List<PerformancePoint> points,
+      ) {
+    return PerformanceChart(
+      points: points,
+    );
+  }
+
+  Widget _buildRecentInterviews(
+      DashboardModel data,
+      ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Recent Interviews',
+            style: AppTextStyles.heading3,
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Your latest practice sessions',
+            style: AppTextStyles.caption,
+          ),
+
+          const SizedBox(height: 18),
+
+          if (data.recentInterviews.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: 24,
+              ),
+              child: Center(
+                child: Text(
+                  'No interviews yet.',
+                  style: AppTextStyles.body,
+                ),
+              ),
+            )
+          else
+            ...data.recentInterviews.map(
+              _buildInterviewItem,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInterviewItem(
+      RecentInterview interview,
+      ) {
+    final completed =
+        interview.status.toLowerCase() ==
+            'completed';
+
+    return Container(
+      margin: const EdgeInsets.only(
+        bottom: 12,
+      ),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusMedium,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 42,
+            width: 42,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(
+                alpha: 0.08,
+              ),
+              borderRadius: BorderRadius.circular(
+                12,
+              ),
+            ),
+            child: const Icon(
+              Icons.code_rounded,
+              size: 20,
+              color: AppColors.primary,
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+                Text(
+                  interview.jobRole,
+                  maxLines: 1,
+                  overflow:
+                  TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyMedium,
+                ),
+
+                const SizedBox(height: 4),
+
+                Text(
+                  '${interview.difficulty} • ${interview.status}',
+                  style: AppTextStyles.caption,
+                ),
+              ],
+            ),
+          ),
+
+          if (interview.percentage != null)
+            Text(
+              '${interview.percentage!.toStringAsFixed(0)}%',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: completed
+                    ? AppColors.success
+                    : AppColors.textMuted,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 50,
+              color: AppColors.textMuted,
+            ),
+
+            const SizedBox(height: 16),
+
+            const Text(
+              'Unable to load dashboard',
+              style: AppTextStyles.heading3,
+            ),
+
+            const SizedBox(height: 8),
+
+            Obx(
+                  () => Text(
+                controller.errorMessage.value,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: controller.loadDashboard,
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return const Center(
+      child: Text(
+        'No dashboard data available.',
+        style: AppTextStyles.body,
+      ),
+    );
+  }
+}
+
+class _StatData {
+  final String title;
+  final String value;
+  final IconData icon;
+
+  const _StatData({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
+}

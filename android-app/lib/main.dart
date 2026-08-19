@@ -4,6 +4,7 @@ import 'package:android_app/core/theme/app_theme.dart';
 import 'package:android_app/screens/auth/login_screen.dart';
 import 'package:android_app/screens/auth/register_screen.dart';
 import 'package:android_app/screens/auth/splash_screen.dart';
+import 'package:android_app/screens/dashboard_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -40,9 +41,9 @@ class AIInterviewPrepApp extends StatelessWidget {
             page: () => const RegisterScreen()
         ),
 
-        GetPage(name: '/home', page: () => const PlaceholderScreen(
-          title: 'Home Screen'
-        ))
+        GetPage(name: '/home',
+            page: () => DashboardScreen()
+        )
       ],
     );
   }
