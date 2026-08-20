@@ -5,6 +5,10 @@ import 'package:android_app/screens/auth/login_screen.dart';
 import 'package:android_app/screens/auth/register_screen.dart';
 import 'package:android_app/screens/auth/splash_screen.dart';
 import 'package:android_app/screens/dashboard_screen.dart';
+import 'package:android_app/screens/interview/interview_report_screen.dart';
+import 'package:android_app/screens/interview/interview_result_screen.dart';
+import 'package:android_app/screens/interview/interview_screen.dart';
+import 'package:android_app/screens/interview/interview_setup_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,7 +47,25 @@ class AIInterviewPrepApp extends StatelessWidget {
 
         GetPage(name: '/home',
             page: () => DashboardScreen()
-        )
+        ),
+
+        GetPage(name: '/interview-setup',
+            page: () => const InterviewSetupScreen()
+        ),
+
+        GetPage(name: '/interview',
+            page: () => const InterviewScreen()
+        ),
+
+        GetPage(name: '/interview-result',
+            page: () => const InterviewResultScreen()
+        ),
+
+        GetPage(
+          name: '/interview-report',
+          page: () =>
+          const InterviewReportScreen(),
+        ),
       ],
     );
   }

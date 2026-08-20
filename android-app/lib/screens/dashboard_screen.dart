@@ -301,8 +301,7 @@ class DashboardScreen extends StatelessWidget {
 
                   ElevatedButton.icon(
                     onPressed: () {
-                      // We will connect this to the
-                      // interview module later.
+                      Get.toNamed('/interview-setup');
                     },
                     icon: const Icon(
                       Icons.play_arrow_rounded,
