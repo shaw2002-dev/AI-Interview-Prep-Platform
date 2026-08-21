@@ -5,10 +5,13 @@ import 'package:android_app/screens/auth/login_screen.dart';
 import 'package:android_app/screens/auth/register_screen.dart';
 import 'package:android_app/screens/auth/splash_screen.dart';
 import 'package:android_app/screens/dashboard_screen.dart';
+import 'package:android_app/screens/interview/interview_history_screen.dart';
 import 'package:android_app/screens/interview/interview_report_screen.dart';
 import 'package:android_app/screens/interview/interview_result_screen.dart';
 import 'package:android_app/screens/interview/interview_screen.dart';
 import 'package:android_app/screens/interview/interview_setup_screen.dart';
+import 'package:android_app/screens/interview/previous_interview_screen.dart';
+import 'package:android_app/screens/progress/progress_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -66,6 +69,18 @@ class AIInterviewPrepApp extends StatelessWidget {
           page: () =>
           const InterviewReportScreen(),
         ),
+
+        GetPage(name: '/interview-history',
+            page: () => const InterviewHistoryScreen()
+        ),
+
+        GetPage(name: '/previous-interview',
+            page: () => const PreviousInterviewScreen()
+        ),
+
+        GetPage(name: '/progress',
+            page: () => const ProgressScreen()
+        )
       ],
     );
   }

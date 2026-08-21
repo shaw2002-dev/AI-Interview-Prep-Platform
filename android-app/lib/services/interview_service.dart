@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import '../core/network/api_exception.dart';
 import '../core/network/api_service.dart';
+import '../models/interview_analytics_model.dart';
+import '../models/interview_detail_model.dart';
+import '../models/interview_history_model.dart';
 import '../models/interview_model.dart';
 
 class InterviewService {
@@ -150,5 +153,90 @@ class InterviewService {
     }
 
     return fallback;
+  }
+
+  Future<List<InterviewHistoryItem>>
+  getInterviewHistory() async {
+    final response =
+    await _apiService.get(
+      '/interviews',
+      authenticated: true,
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200) {
+      final interviews =
+          data['interviews'] as List? ?? [];
+
+      return interviews
+          .map(
+            (item) =>
+            InterviewHistoryItem.fromJson(
+              item as Map<String, dynamic>,
+            ),
+      )
+          .toList();
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to load interview history.',
+      ),
+    );
+  }
+
+  Future<InterviewDetailModel>
+  getInterviewDetails(
+      String interviewId,
+      ) async {
+    final response =
+    await _apiService.get(
+      '/interviews/$interviewId',
+      authenticated: true,
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200) {
+      return InterviewDetailModel.fromJson(
+        data,
+      );
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to load interview details.',
+      ),
+    );
+  }
+
+  Future<InterviewAnalytics>
+  getInterviewAnalytics() async {
+    final response =
+    await _apiService.get(
+      '/dashboard/progress',
+      authenticated: true,
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200) {
+      return InterviewAnalytics.fromJson(
+        data,
+      );
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to load your progress.',
+      ),
+    );
   }
 }

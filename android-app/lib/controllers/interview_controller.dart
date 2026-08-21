@@ -4,6 +4,9 @@ import '../core/constants/app_config.dart';
 import '../core/constants/mock_evaluation_data.dart';
 import '../core/constants/mock_interview_data.dart';
 import '../core/network/api_exception.dart';
+import '../models/interview_analytics_model.dart';
+import '../models/interview_detail_model.dart';
+import '../models/interview_history_model.dart';
 import '../models/interview_model.dart';
 import '../models/interview_state.dart';
 import '../services/interview_service.dart';
@@ -18,6 +21,15 @@ class InterviewController extends GetxController {
   final RxBool isSubmitting = false.obs;
 
   final RxString errorMessage = ''.obs;
+
+  final RxBool isHistoryLoading = false.obs;
+
+  final RxList<InterviewHistoryItem>
+  interviewHistory =
+      <InterviewHistoryItem>[].obs;
+
+  final RxString historyError =
+      ''.obs;
 
   final Rxn<InterviewModel> interview =
   Rxn<InterviewModel>();
@@ -35,6 +47,26 @@ class InterviewController extends GetxController {
       <String>[].obs;
 
   final RxInt currentQuestionIndex = 0.obs;
+
+  final Rxn<InterviewDetailModel>
+  selectedInterview =
+  Rxn<InterviewDetailModel>();
+
+  final Rx<InterviewAnalytics>
+  interviewAnalytics =
+      InterviewAnalytics.empty().obs;
+
+  final RxBool isAnalyticsLoading =
+      false.obs;
+
+  final RxString analyticsError =
+      ''.obs;
+
+  final RxBool isDetailLoading =
+      false.obs;
+
+  final RxString detailError =
+      ''.obs;
 
   final Rxn<AnswerEvaluation> lastEvaluation =
   Rxn<AnswerEvaluation>();
@@ -504,5 +536,86 @@ class InterviewController extends GetxController {
     lastEvaluation.value = null;
     completionResult.value = null;
     errorMessage.value = '';
+  }
+
+  Future<void> loadInterviewHistory() async {
+    try {
+      isHistoryLoading.value = true;
+      historyError.value = '';
+
+      final result =
+      await _interviewService
+          .getInterviewHistory();
+
+      interviewHistory.assignAll(result);
+    } on ApiException catch (error) {
+      historyError.value =
+          error.message;
+    } catch (_) {
+      historyError.value =
+      'Unable to load interview history.';
+    } finally {
+      isHistoryLoading.value = false;
+    }
+  }
+
+  Future<bool> loadInterviewDetails(
+      String interviewId,
+      ) async {
+    try {
+      isDetailLoading.value = true;
+      detailError.value = '';
+
+      final result =
+      await _interviewService
+          .getInterviewDetails(
+        interviewId,
+      );
+
+      selectedInterview.value =
+          result;
+
+      return true;
+    } on ApiException catch (error) {
+      detailError.value =
+          error.message;
+
+      return false;
+    } catch (_) {
+      detailError.value =
+      'Unable to load interview details.';
+
+      return false;
+    } finally {
+      isDetailLoading.value = false;
+    }
+  }
+
+  Future<bool> loadInterviewAnalytics() async {
+    try {
+      isAnalyticsLoading.value = true;
+      analyticsError.value = '';
+
+      final result =
+      await _interviewService
+          .getInterviewAnalytics();
+
+      interviewAnalytics.value =
+          result;
+
+      return true;
+    } on ApiException catch (error) {
+      analyticsError.value =
+          error.message;
+
+      return false;
+    } catch (_) {
+      analyticsError.value =
+      'Unable to load your progress right now.';
+
+      return false;
+    } finally {
+      isAnalyticsLoading.value = false;
+    }
   }
 }

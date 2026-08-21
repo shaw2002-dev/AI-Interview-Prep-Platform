@@ -710,9 +710,24 @@ class DashboardScreen extends StatelessWidget {
         crossAxisAlignment:
         CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Recent Interviews',
-            style: AppTextStyles.heading3,
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Your Progress',
+                  style: AppTextStyles.heading3,
+                ),
+              ),
+
+              TextButton(
+                onPressed: () {
+                  Get.toNamed('/progress');
+                },
+                child: const Text(
+                  'View Progress',
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 6),
