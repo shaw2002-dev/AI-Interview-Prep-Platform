@@ -1,3 +1,4 @@
+import 'package:android_app/screens/main/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,13 +29,16 @@ class _ProgressScreenState
   void initState() {
     super.initState();
 
-    controller.loadInterviewHistory();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadInterviewHistory();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AiBackground(
+    return AppShell(
+      selectedIndex: 2,
+      child: AiBackground(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (

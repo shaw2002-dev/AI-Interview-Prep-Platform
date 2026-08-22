@@ -1,9 +1,12 @@
 import 'package:android_app/controllers/auth_controller.dart';
 import 'package:android_app/controllers/dashboard_controller.dart';
 import 'package:android_app/controllers/interview_controller.dart';
+import 'package:android_app/controllers/user_controller.dart';
 import 'package:get/get.dart';
 
+import '../core/network/api_service.dart';
 import '../core/utils/interview_timer.dart';
+import '../services/user_service.dart';
 
 class ControllerBinding extends Bindings {
   @override
@@ -13,7 +16,7 @@ class ControllerBinding extends Bindings {
       permanent: true
     );
 
-    Get.lazyPut<DashboardController>(  // Get.lazyPut will create authcontroller when it is actually needed.
+    Get.lazyPut<DashboardController>(  // Get.lazyPut will create dashboardcontroller when it is actually needed.
         () => DashboardController()
     );
 
@@ -23,6 +26,23 @@ class ControllerBinding extends Bindings {
 
     Get.lazyPut<InterviewTimer>(
           () => InterviewTimer(),
+    );
+
+    Get.put<ApiService>(
+      ApiService.instance,
+      permanent: true,
+    );
+
+    Get.lazyPut<UserService>(
+          () => UserService(
+        apiService: Get.find<ApiService>(),
+      ),
+    );
+
+    Get.lazyPut<UserController>(
+          () => UserController(
+        userService: Get.find<UserService>(),
+      ),
     );
   }
 }

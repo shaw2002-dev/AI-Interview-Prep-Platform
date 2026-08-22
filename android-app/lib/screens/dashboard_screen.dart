@@ -1,3 +1,4 @@
+import 'package:android_app/screens/main/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -18,8 +19,9 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AiBackground(
+    return AppShell(
+      selectedIndex: 0,
+      child: AiBackground(
         child: SafeArea(
           child: RefreshIndicator(
             onRefresh: controller.refreshDashboard,
@@ -155,9 +157,14 @@ class DashboardScreen extends StatelessWidget {
               color: AppColors.border,
             ),
           ),
-          child: const Icon(
-            Icons.person_outline_rounded,
-            color: AppColors.textPrimary,
+          child: GestureDetector(
+            onTap: () {
+              Get.toNamed('/profile');
+            },
+            child: const Icon(
+              Icons.person_outline_rounded,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],

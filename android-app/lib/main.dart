@@ -1,4 +1,5 @@
 import 'package:android_app/controllers/controller_binding.dart';
+import 'package:android_app/controllers/user_controller.dart';
 import 'package:android_app/core/constants/app_constants.dart';
 import 'package:android_app/core/theme/app_theme.dart';
 import 'package:android_app/screens/auth/login_screen.dart';
@@ -11,12 +12,18 @@ import 'package:android_app/screens/interview/interview_result_screen.dart';
 import 'package:android_app/screens/interview/interview_screen.dart';
 import 'package:android_app/screens/interview/interview_setup_screen.dart';
 import 'package:android_app/screens/interview/previous_interview_screen.dart';
+import 'package:android_app/screens/profile/profile_screen.dart';
 import 'package:android_app/screens/progress/progress_screen.dart';
+import 'package:android_app/services/interview_service.dart';
+import 'package:android_app/services/user_service.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'controllers/auth_controller.dart';
+import 'controllers/dashboard_controller.dart';
+import 'controllers/interview_controller.dart';
+import 'core/network/api_service.dart';
 
 void main() {
   runApp(const AIInterviewPrepApp());
@@ -48,8 +55,14 @@ class AIInterviewPrepApp extends StatelessWidget {
             page: () => const RegisterScreen()
         ),
 
-        GetPage(name: '/home',
-            page: () => DashboardScreen()
+        GetPage(
+          name: '/home',
+          page: () => DashboardScreen(),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<DashboardController>(
+                  () => DashboardController(),
+            );
+          }),
         ),
 
         GetPage(name: '/interview-setup',
@@ -70,8 +83,14 @@ class AIInterviewPrepApp extends StatelessWidget {
           const InterviewReportScreen(),
         ),
 
-        GetPage(name: '/interview-history',
-            page: () => const InterviewHistoryScreen()
+        GetPage(
+          name: '/interview-history',
+          page: () => const InterviewHistoryScreen(),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<InterviewController>(
+                  () => InterviewController()
+            );
+          }),
         ),
 
         GetPage(name: '/previous-interview',
@@ -80,7 +99,25 @@ class AIInterviewPrepApp extends StatelessWidget {
 
         GetPage(name: '/progress',
             page: () => const ProgressScreen()
-        )
+        ),
+
+        GetPage(
+          name: '/profile',
+          page: () => const ProfileScreen(),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<UserService>(
+                  () => UserService(
+                apiService: Get.find<ApiService>(),
+              ),
+            );
+
+            Get.lazyPut<UserController>(
+                  () => UserController(
+                userService: Get.find<UserService>(),
+              ),
+            );
+          }),
+        ),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:android_app/screens/main/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -28,7 +29,9 @@ class _InterviewHistoryScreenState
   void initState() {
     super.initState();
 
-    controller.loadInterviewHistory();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadInterviewHistory();
+    });
   }
 
   Future<void> _refresh() async {
@@ -37,8 +40,9 @@ class _InterviewHistoryScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: AiBackground(
+    return AppShell(
+      selectedIndex: 1,
+      child: AiBackground(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (
