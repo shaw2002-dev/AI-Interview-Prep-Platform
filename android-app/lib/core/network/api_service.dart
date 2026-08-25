@@ -132,4 +132,38 @@ class ApiService {
       headers: requestHeaders,
     );
   }
+
+  Future<http.StreamedResponse> postMultipart(
+      String endpoint, {
+        required String filePath,
+        required String fieldName,
+        bool authenticated = false,
+      }) async {
+    final uri = Uri.parse(
+      '${ApiConfig.apiBaseUrl}$endpoint',
+    );
+
+    final request = http.MultipartRequest(
+      'POST',
+      uri,
+    );
+
+    if (authenticated) {
+      final token = await TokenStorage.getToken();
+
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] =
+        'Bearer $token';
+      }
+    }
+
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        fieldName,
+        filePath,
+      ),
+    );
+
+    return await request.send();
+  }
 }

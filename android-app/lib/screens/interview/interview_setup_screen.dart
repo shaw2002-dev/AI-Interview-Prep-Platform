@@ -5,6 +5,7 @@ import '../../controllers/interview_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../models/resume_model.dart';
 import '../../widgets/ai_background.dart';
 
 class InterviewSetupScreen extends StatefulWidget {
@@ -29,6 +30,36 @@ class _InterviewSetupScreenState
 
   double questionCount = 10;
 
+  bool isTargeted = false;
+  String? targetTopic;
+
+  bool isResumeBased = false;
+  ResumeData? resumeData;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final arguments = Get.arguments;
+
+    if (arguments is Map) {
+      isTargeted =
+          arguments['isTargeted'] == true;
+
+      targetTopic =
+          arguments['targetTopic']?.toString();
+
+      isResumeBased =
+          arguments['isResumeBased'] == true;
+
+      final data = arguments['resumeData'];
+
+      if (data is ResumeData) {
+        resumeData = data;
+      }
+    }
+  }
+
   @override
   void dispose() {
     jobRoleController.dispose();
@@ -40,6 +71,14 @@ class _InterviewSetupScreenState
 
     final jobRole =
     jobRoleController.text.trim();
+
+    final arguments = Get.arguments;
+
+    final bool isTargeted =
+        arguments?['isTargeted'] == true;
+
+    final String? targetTopic =
+    arguments?['targetTopic'];
 
     if (jobRole.length < 2) {
       Get.snackbar(
@@ -54,8 +93,9 @@ class _InterviewSetupScreenState
     await controller.createInterview(
       jobRole: jobRole,
       difficulty: selectedDifficulty,
-      totalQuestions:
-      questionCount.round(),
+      totalQuestions: questionCount.round(),
+      isTargeted: isTargeted,
+      targetTopic: targetTopic,
     );
 
     if (!success) {
@@ -252,6 +292,133 @@ class _InterviewSetupScreenState
             'Interview details',
             style: AppTextStyles.heading3,
           ),
+
+          if (isTargeted && targetTopic != null) ...[
+            const SizedBox(height: 14),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(
+                  alpha: 0.06,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppColors.primary.withValues(
+                    alpha: 0.15,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.track_changes_rounded,
+                    color: AppColors.primary,
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Targeted Practice',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+
+                        const SizedBox(height: 3),
+
+                        Text(
+                          'Focus: $targetTopic',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          if (isResumeBased && resumeData != null) ...[
+            const SizedBox(height: 14),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(
+                  alpha: 0.06,
+                ),
+                borderRadius:
+                BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppColors.primary.withValues(
+                    alpha: 0.15,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.description_rounded,
+                    color: AppColors.primary,
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Resume-Based Interview',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        Text(
+                          resumeData!.name.isEmpty
+                              ? 'Resume analyzed'
+                              : resumeData!.name,
+                          maxLines: 1,
+                          overflow:
+                          TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        const Text(
+                          'Questions will be based on your resume.',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
 
           const SizedBox(height: 24),
 
@@ -452,6 +619,29 @@ class _InterviewSetupScreenState
     );
   }
 
+  int _getEstimatedTimeInMinutes() {
+    int minutesPerQuestion;
+
+    switch (selectedDifficulty.toLowerCase()) {
+      case 'easy':
+        minutesPerQuestion = 2;
+        break;
+
+      case 'medium':
+        minutesPerQuestion = 3;
+        break;
+
+      case 'hard':
+        minutesPerQuestion = 4;
+        break;
+
+      default:
+        minutesPerQuestion = 3;
+    }
+
+    return questionCount.round() * minutesPerQuestion;
+  }
+
   Widget _buildSessionSummary() {
     return Container(
       width: double.infinity,
@@ -499,10 +689,8 @@ class _InterviewSetupScreenState
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${(questionCount.round() * 3)}–'
-                      '${(questionCount.round() * 5)} minutes',
-                  style:
-                  AppTextStyles.bodyMedium,
+                  '${_getEstimatedTimeInMinutes()} minutes',
+                  style: AppTextStyles.bodyMedium,
                 ),
               ],
             ),

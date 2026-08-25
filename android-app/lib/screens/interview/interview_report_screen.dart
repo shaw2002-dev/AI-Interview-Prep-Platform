@@ -102,7 +102,9 @@ class InterviewReportScreen
     return Row(
       children: [
         IconButton(
-          onPressed: () => Get.back(),
+          onPressed: () {
+            Get.offAllNamed('/home');
+          },
           icon: const Icon(
             Icons.arrow_back_rounded,
           ),
@@ -295,19 +297,23 @@ class InterviewReportScreen
     final score =
         item.evaluation.score;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
+    return Material(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(
+        borderRadius: BorderRadius.circular(
           AppDimensions.radiusLarge,
         ),
-        border: Border.all(
-          color: AppColors.border,
-        ),
-      ),
-      child: Theme(
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              AppDimensions.radiusLarge,
+            ),
+            border: Border.all(
+              color: AppColors.border,
+            ),
+          ),
+          child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
         ),
@@ -384,6 +390,7 @@ class InterviewReportScreen
           ],
         ),
       ),
+        )
     );
   }
 

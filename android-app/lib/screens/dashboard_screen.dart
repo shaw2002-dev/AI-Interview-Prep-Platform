@@ -8,6 +8,8 @@ import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/dashboard_model.dart';
 import '../../widgets/ai_background.dart';
+import '../controllers/recommendation_controller.dart';
+import '../models/recommendation_model.dart';
 import '../widgets/dashboard_skeleton.dart';
 import '../widgets/performance_chart.dart';
 
@@ -16,6 +18,9 @@ class DashboardScreen extends StatelessWidget {
 
   final DashboardController controller =
   Get.find<DashboardController>();
+
+  final RecommendationController recommendationController =
+  Get.find<RecommendationController>();
 
   @override
   Widget build(BuildContext context) {
@@ -82,8 +87,7 @@ class DashboardScreen extends StatelessWidget {
                 maxWidth: AppDimensions.maxContentWidth,
               ),
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTopBar(context),
 
@@ -98,6 +102,18 @@ class DashboardScreen extends StatelessWidget {
                     data,
                     isDesktop,
                   ),
+
+                  const SizedBox(height: 24),
+
+                  _buildRecommendationsSection(),
+
+                  const SizedBox(height: 24),
+
+                  _buildResumePreparationCard(),
+
+                  const SizedBox(height: 16),
+
+                  _buildTargetedInterviewCard(),
 
                   const SizedBox(height: 24),
 
@@ -528,6 +544,323 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildRecommendationsSection() {
+    return Obx(() {
+      if (recommendationController.isLoading.value) {
+        return _buildRecommendationLoading();
+      }
+
+      if (recommendationController.errorMessage.isNotEmpty) {
+        return _buildRecommendationError();
+      }
+
+      if (recommendationController.recommendations.isEmpty) {
+        return _buildNoRecommendations();
+      }
+
+      return _buildRecommendationList();
+    });
+  }
+
+  Widget _buildRecommendationLoading() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+            ),
+          ),
+          SizedBox(width: 14),
+          Text(
+            'Finding areas you can improve...',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecommendationList() {
+    final recommendations =
+        recommendationController.recommendations;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Recommended for you',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+
+        const SizedBox(height: 6),
+
+        const Text(
+          'Focus on the areas that need the most attention.',
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColors.textMuted,
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        ...recommendations.map(
+              (recommendation) =>
+              Padding(
+                padding: const EdgeInsets.only(
+                  bottom: 12,
+                ),
+                child: _buildRecommendationCard(
+                  recommendation,
+                ),
+              ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRecommendationCard(
+      RecommendationModel recommendation,
+      ) {
+    final isHigh =
+        recommendation.priority.toLowerCase() ==
+            'high';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isHigh
+              ? const Color(0xFFFFDADA)
+              : const Color(0xFFFFE6C2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding:
+                const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  borderRadius:
+                  BorderRadius.circular(14),
+                  color: isHigh
+                      ? const Color(0xFFFFEEEE)
+                      : const Color(0xFFFFF5E8),
+                ),
+                child: Icon(
+                  isHigh
+                      ? Icons.priority_high_rounded
+                      : Icons.trending_up_rounded,
+                  size: 20,
+                  color: isHigh
+                      ? const Color(0xFFD14343)
+                      : const Color(0xFFD88A20),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: Text(
+                  recommendation.topic,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+
+              _buildPriorityBadge(
+                recommendation.priority,
+                isHigh,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          Row(
+            children: [
+              const Text(
+                'Current score',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                ),
+              ),
+
+              const Spacer(),
+
+              Text(
+                '${recommendation.score.toStringAsFixed(0)}%',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          ClipRRect(
+            borderRadius:
+            BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value:
+              (recommendation.score / 100)
+                  .clamp(0.0, 1.0),
+              minHeight: 7,
+              backgroundColor:
+              const Color(0xFFF0F1F5),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          Text(
+            recommendation.message,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPriorityBadge(
+      String priority,
+      bool isHigh,
+      ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: isHigh
+            ? const Color(0xFFFFEEEE)
+            : const Color(0xFFFFF4E5),
+        borderRadius:
+        BorderRadius.circular(20),
+      ),
+      child: Text(
+        priority.toUpperCase(),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+          color: isHigh
+              ? const Color(0xFFD14343)
+              : const Color(0xFFD88A20),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoRecommendations() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius:
+        BorderRadius.circular(22),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.auto_awesome_rounded,
+            size: 32,
+          ),
+
+          SizedBox(height: 12),
+
+          Text(
+            'You’re doing great!',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+
+          SizedBox(height: 6),
+
+          Text(
+            'No weak areas need attention right now.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecommendationError() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius:
+        BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+          ),
+
+          const SizedBox(width: 12),
+
+          const Expanded(
+            child: Text(
+              'Recommendations are temporarily unavailable.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+
+          IconButton(
+            onPressed:
+            recommendationController
+                .loadRecommendations,
+            icon: const Icon(
+              Icons.refresh_rounded,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildStatCard(_StatData stat) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -767,6 +1100,134 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildResumePreparationCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(
+                alpha: 0.08,
+              ),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: const Icon(
+              Icons.description_rounded,
+              color: AppColors.primary,
+            ),
+          ),
+
+          const SizedBox(width: 15),
+
+          const Expanded(
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Resume-Based Preparation',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Prepare questions based on your resume, skills and projects.',
+                  style: AppTextStyles.caption,
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            onPressed: () {
+              Get.toNamed('/resume-prep');
+            },
+            icon: const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 17,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTargetedInterviewCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(
+                alpha: 0.08,
+              ),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: const Icon(
+              Icons.track_changes_rounded,
+              color: AppColors.primary,
+            ),
+          ),
+
+          const SizedBox(width: 15),
+
+          const Expanded(
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Targeted Interview',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Practice specifically for your target role and company.',
+                  style: AppTextStyles.caption,
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            onPressed: () {
+              Get.toNamed('/targeted-interview');
+            },
+            icon: const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 17,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildInterviewItem(
       RecentInterview interview,
       ) {
@@ -823,7 +1284,7 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 4),
 
                 Text(
-                  '${interview.difficulty} • ${interview.status}',
+                  '${interview.difficulty} • ${interview.status} • ${_formatInterviewDate(interview.createdAt)}',
                   style: AppTextStyles.caption,
                 ),
               ],
@@ -844,6 +1305,29 @@ class DashboardScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatInterviewDate(DateTime date) {
+    final now = DateTime.now();
+    final difference = now.difference(date);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    }
+
+    if (difference.inHours < 1) {
+      return '${difference.inMinutes}m ago';
+    }
+
+    if (difference.inDays < 1) {
+      return '${difference.inHours}h ago';
+    }
+
+    if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    }
+
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   Widget _buildErrorState() {

@@ -29,8 +29,9 @@ class _ProgressScreenState
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.loadInterviewHistory();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await controller.loadInterviewAnalytics();
+      await controller.loadInterviewHistory();
     });
   }
 
@@ -684,12 +685,8 @@ class _ProgressScreenState
                 const SizedBox(height: 6),
 
                 Text(
-                  'Your strongest topic is '
-                      '${analytics.strongestTopic ?? 'not available'} '
-                      'while ${analytics.weakestTopic ?? 'another area'} '
-                      'needs more practice.',
-                  style:
-                  AppTextStyles.body,
+                  _buildPerformanceInsight(analytics),
+                  style: AppTextStyles.body,
                 ),
               ],
             ),
@@ -697,6 +694,25 @@ class _ProgressScreenState
         ],
       ),
     );
+  }
+
+  String _buildPerformanceInsight(
+      InterviewAnalytics analytics,
+      ) {
+    final strongest = analytics.strongestTopic;
+    final weakest = analytics.weakestTopic;
+
+    if (strongest == null || weakest == null) {
+      return 'Complete more interviews to get personalized performance insights.';
+    }
+
+    if (strongest == weakest) {
+      return 'Your performance is currently consistent across the topics you have practiced.';
+    }
+
+    return 'You are performing strongest in $strongest. '
+        'Spend some additional practice time on $weakest '
+        'to strengthen your overall preparation.';
   }
 
   Widget _buildRecentInterviews(
@@ -805,7 +821,8 @@ class _ProgressScreenState
                   ),
                   subtitle: Text(
                     '${interview.difficulty} • '
-                        '${interview.totalQuestions} questions',
+                        '${interview.totalQuestions} questions • '
+                        '${_formatInterviewDate(interview.createdAt)}',
                   ),
                   trailing:
                   const Icon(
@@ -824,6 +841,29 @@ class _ProgressScreenState
         ],
       ),
     );
+  }
+
+  String _formatInterviewDate(DateTime date) {
+    final now = DateTime.now();
+    final difference = now.difference(date);
+
+    if (difference.inMinutes < 1) {
+      return 'Just now';
+    }
+
+    if (difference.inHours < 1) {
+      return '${difference.inMinutes}m ago';
+    }
+
+    if (difference.inDays < 1) {
+      return '${difference.inHours}h ago';
+    }
+
+    if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    }
+
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   Widget _buildAnalyticsError() {

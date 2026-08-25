@@ -14,7 +14,10 @@ import 'package:android_app/screens/interview/interview_setup_screen.dart';
 import 'package:android_app/screens/interview/previous_interview_screen.dart';
 import 'package:android_app/screens/profile/profile_screen.dart';
 import 'package:android_app/screens/progress/progress_screen.dart';
+import 'package:android_app/screens/resume/resume_prep_screen.dart';
+import 'package:android_app/screens/targeted/targeted_interview_screen.dart';
 import 'package:android_app/services/interview_service.dart';
+import 'package:android_app/services/recommendation_service.dart';
 import 'package:android_app/services/user_service.dart';
 
 import 'package:flutter/material.dart';
@@ -23,6 +26,7 @@ import 'package:get/get.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/dashboard_controller.dart';
 import 'controllers/interview_controller.dart';
+import 'controllers/recommendation_controller.dart';
 import 'core/network/api_service.dart';
 
 void main() {
@@ -62,11 +66,29 @@ class AIInterviewPrepApp extends StatelessWidget {
             Get.lazyPut<DashboardController>(
                   () => DashboardController(),
             );
+
+            Get.lazyPut<RecommendationService>(
+                  () => RecommendationService(
+                Get.find<ApiService>(),
+              ),
+            );
+
+            Get.lazyPut<RecommendationController>(
+                  () => RecommendationController(
+                Get.find<RecommendationService>(),
+              ),
+            );
           }),
         ),
 
-        GetPage(name: '/interview-setup',
-            page: () => const InterviewSetupScreen()
+        GetPage(
+          name: '/interview-setup',
+          page: () => const InterviewSetupScreen(),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<InterviewController>(
+                  () => InterviewController(),
+            );
+          }),
         ),
 
         GetPage(name: '/interview',
@@ -97,8 +119,24 @@ class AIInterviewPrepApp extends StatelessWidget {
             page: () => const PreviousInterviewScreen()
         ),
 
-        GetPage(name: '/progress',
-            page: () => const ProgressScreen()
+        GetPage(
+          name: '/progress',
+          page: () => const ProgressScreen(),
+          binding: BindingsBuilder(() {
+            Get.lazyPut<InterviewController>(
+                  () => InterviewController(),
+            );
+          }),
+        ),
+
+        GetPage(
+          name: '/resume-prep',
+          page: () => ResumePrepScreen(),
+        ),
+
+        GetPage(
+          name: '/targeted-interview',
+          page: () => const TargetedInterviewScreen(),
         ),
 
         GetPage(

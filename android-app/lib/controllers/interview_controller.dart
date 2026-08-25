@@ -24,6 +24,10 @@ class InterviewController extends GetxController {
 
   final RxBool isHistoryLoading = false.obs;
 
+  final RxBool isTargetedInterview = false.obs;
+
+  final RxString targetTopic = ''.obs;
+
   final RxList<InterviewHistoryItem>
   interviewHistory =
       <InterviewHistoryItem>[].obs;
@@ -143,10 +147,15 @@ class InterviewController extends GetxController {
     required String jobRole,
     required String difficulty,
     required int totalQuestions,
+    bool isTargeted = false,
+    String? targetTopic,
   }) async {
     try {
       isLoading.value = true;
       errorMessage.value = '';
+
+      isTargetedInterview.value = isTargeted;
+      this.targetTopic.value = targetTopic ?? '';
 
       final result =
       await _interviewService.createInterview(
@@ -536,6 +545,8 @@ class InterviewController extends GetxController {
     lastEvaluation.value = null;
     completionResult.value = null;
     errorMessage.value = '';
+    isTargetedInterview.value = false;
+    targetTopic.value = '';
   }
 
   Future<void> loadInterviewHistory() async {

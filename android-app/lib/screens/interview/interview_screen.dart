@@ -21,8 +21,7 @@ class InterviewScreen extends StatefulWidget {
       _InterviewScreenState();
 }
 
-class _InterviewScreenState
-    extends State<InterviewScreen> {
+class _InterviewScreenState extends State<InterviewScreen> {
 
   final InterviewController controller =
   Get.find<InterviewController>();
@@ -46,8 +45,22 @@ class _InterviewScreenState
   void initState() {
     super.initState();
 
+    final interview = controller.interview.value;
+
+    final difficulty =
+        interview?.difficulty ?? 'Medium';
+
+    final questionCount =
+        interview?.totalQuestions ?? 10;
+
+    final durationInMinutes =
+    _getInterviewDurationInMinutes(
+      difficulty: difficulty,
+      questionCount: questionCount,
+    );
+
     timer.start(
-      minutes: 30,
+      minutes: durationInMinutes,
     );
 
     _timerWorker = ever<int>(
@@ -127,6 +140,32 @@ class _InterviewScreenState
     );
   }
 
+  int _getInterviewDurationInMinutes({
+    required String difficulty,
+    required int questionCount,
+  }) {
+    int minutesPerQuestion;
+
+    switch (difficulty.toLowerCase()) {
+      case 'easy':
+        minutesPerQuestion = 2;
+        break;
+
+      case 'medium':
+        minutesPerQuestion = 3;
+        break;
+
+      case 'hard':
+        minutesPerQuestion = 4;
+        break;
+
+      default:
+        minutesPerQuestion = 3;
+    }
+
+    return questionCount * minutesPerQuestion;
+  }
+
   Future<void> _submitAnswer() async {
     final answer =
     answerController.text.trim();
@@ -170,6 +209,9 @@ class _InterviewScreenState
       );
       return;
     }
+
+    // Interview is completed, so stop the timer.
+    timer.stop();
 
     Get.toNamed('/interview-result');
   }

@@ -149,7 +149,9 @@ class InterviewResultScreen extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          onPressed: () => Get.back(),
+          onPressed: () {
+            Get.offAllNamed('/home');
+          },
           icon: const Icon(
             Icons.arrow_back_rounded,
           ),
@@ -516,7 +518,7 @@ class InterviewResultScreen extends StatelessWidget {
             controller.resetInterview();
 
             Get.offAllNamed(
-              '/dashboard',
+              '/home',
             );
           },
           icon: const Icon(
