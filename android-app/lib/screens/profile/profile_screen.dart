@@ -430,67 +430,62 @@ class _ProfileScreenState
       ) {
     return Container(
       width: double.infinity,
-      padding:
-      EdgeInsets.all(
-        isMobile ? 18 : 24,
+      padding: EdgeInsets.all(
+        isMobile ? 20 : 26,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: AppColors.border,
         ),
       ),
       child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Account',
-            style:
-            AppTextStyles.heading3,
+            style: AppTextStyles.heading3,
           ),
 
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
 
           const Text(
-            'Information available from your account.',
-            style:
-            AppTextStyles.caption,
+            'Manage your account preferences and settings.',
+            style: AppTextStyles.caption,
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           _AccountTile(
-            icon:
-            Icons.person_outline_rounded,
+            icon: Icons.person_outline_rounded,
             title: 'Personal Information',
-            subtitle:
-            'Your name and email address',
-            onTap: () {},
+            subtitle: 'Your name and email address',
+            onTap: () {
+              Get.toNamed('/personal-information');
+            },
           ),
 
-          const Divider(height: 1),
+          const SizedBox(height: 12),
 
           _AccountTile(
-            icon:
-            Icons.lock_outline_rounded,
+            icon: Icons.lock_outline_rounded,
             title: 'Security',
-            subtitle:
-            'Authentication and password settings',
-            onTap: () {},
+            subtitle: 'Authentication and password settings',
+            onTap: () {
+              Get.toNamed('/security');
+            },
           ),
 
-          const Divider(height: 1),
+          const SizedBox(height: 12),
 
           _AccountTile(
-            icon:
-            Icons.notifications_none_rounded,
+            icon: Icons.notifications_none_rounded,
             title: 'Notifications',
-            subtitle:
-            'Manage notification preferences',
-            onTap: () {},
+            subtitle: 'Manage notification preferences',
+            onTap: () {
+              Get.toNamed('/notifications');
+            },
           ),
         ],
       ),
@@ -610,7 +605,8 @@ class _AccountTile
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            vertical: 6,
+            horizontal: 14,
+            vertical: 14,
           ),
           child: Row(
             children: [

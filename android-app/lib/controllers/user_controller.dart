@@ -47,6 +47,59 @@ class UserController extends GetxController {
     }
   }
 
+  Future<bool> updateProfile({
+    required String fullName,
+  }) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      final updatedUser =
+      await _userService.updateProfile(
+        fullName: fullName,
+      );
+
+      currentUser.value = updatedUser;
+
+      return true;
+    } on ApiException catch (error) {
+      errorMessage.value = error.message;
+      return false;
+    } catch (_) {
+      errorMessage.value =
+      'Unable to update your profile.';
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+
+      await _userService.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+
+      return true;
+    } on ApiException catch (error) {
+      errorMessage.value = error.message;
+      return false;
+    } catch (_) {
+      errorMessage.value =
+      'Unable to change password.';
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   String get displayName {
     return currentUser.value?.fullName ??
         'User';

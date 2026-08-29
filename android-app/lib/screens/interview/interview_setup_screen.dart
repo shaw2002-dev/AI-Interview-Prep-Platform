@@ -182,7 +182,7 @@ class _InterviewSetupScreenState
 
   Widget _buildBackButton() {
     return IconButton(
-      onPressed: () => Get.back(),
+      onPressed: () => Get.offAllNamed('/home'),
       icon: const Icon(
         Icons.arrow_back_rounded,
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../controllers/interview_controller.dart';
 import '../../core/theme/app_colors.dart';
@@ -29,6 +30,10 @@ class _InterviewScreenState extends State<InterviewScreen> {
   final TextEditingController answerController =
   TextEditingController();
 
+  final stt.SpeechToText _speech = stt.SpeechToText();
+
+  bool _isListening = false;
+
   final FocusNode answerFocusNode =
   FocusNode();
 
@@ -36,6 +41,8 @@ class _InterviewScreenState extends State<InterviewScreen> {
   Get.find<InterviewTimer>();
 
   Worker? _timerWorker;
+
+  String _textBeforeListening = '';
 
   bool _hasShownWarning = false;
 
@@ -109,6 +116,76 @@ class _InterviewScreenState extends State<InterviewScreen> {
 
       _handleTimeExpired();
     }
+  }
+
+  Future<void> _toggleListening() async {
+    if (_isListening) {
+      await _speech.stop();
+
+      setState(() {
+        _isListening = false;
+      });
+
+      return;
+    }
+
+    final available = await _speech.initialize(
+      onStatus: (status) {
+
+        if (status == 'done' || status == 'notListening') {
+          if (mounted) {
+            setState(() {
+              _isListening = false;
+            });
+          }
+        }
+      },
+      onError: (error) {
+
+        if (mounted) {
+          setState(() {
+            _isListening = false;
+          });
+        }
+      },
+    );
+
+    if (!available) {
+      return;
+    }
+
+    // Save whatever is already in the answer field
+    _textBeforeListening = answerController.text.trim();
+
+    setState(() {
+      _isListening = true;
+    });
+
+    await _speech.listen(
+      onResult: (result) {
+        final spokenText =
+        result.recognizedWords.trim();
+
+        if (spokenText.isEmpty) {
+          return;
+        }
+
+        final newText = _textBeforeListening.isEmpty
+            ? spokenText
+            : '$_textBeforeListening $spokenText';
+
+        setState(() {
+          answerController.text = newText;
+
+          answerController.selection =
+              TextSelection.fromPosition(
+                TextPosition(
+                  offset: answerController.text.length,
+                ),
+              );
+        });
+      },
+    );
   }
 
   Future<void> _handleTimeExpired() async {
@@ -718,11 +795,21 @@ class _InterviewScreenState extends State<InterviewScreen> {
             maxLength: 5000,
             textCapitalization:
             TextCapitalization.sentences,
-            decoration:
-            const InputDecoration(
-              hintText:
-              'Type your answer here...',
+            decoration: InputDecoration(
+              hintText: 'Type your answer here...',
               alignLabelWithHint: true,
+
+              suffixIcon: IconButton(
+                onPressed: _toggleListening,
+                icon: Icon(
+                  _isListening
+                      ? Icons.mic_rounded
+                      : Icons.mic_none_rounded,
+                ),
+                color: _isListening
+                    ? AppColors.primary
+                    : AppColors.textMuted,
+              ),
             ),
           ),
 

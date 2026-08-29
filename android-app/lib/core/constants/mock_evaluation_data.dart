@@ -7,7 +7,18 @@ class MockEvaluationData {
     required int questionNumber,
     required String answer,
   }) {
-    final length = answer.trim().length;
+    final trimmedAnswer = answer.trim();
+
+    // No answer provided
+    if (trimmedAnswer.isEmpty) {
+      return AnswerEvaluation(
+        questionNumber: questionNumber,
+        score: 0,
+        feedback: 'No answer provided.',
+      );
+    }
+
+    final length = trimmedAnswer.length;
 
     int score;
 

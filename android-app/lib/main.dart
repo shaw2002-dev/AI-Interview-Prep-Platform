@@ -12,7 +12,10 @@ import 'package:android_app/screens/interview/interview_result_screen.dart';
 import 'package:android_app/screens/interview/interview_screen.dart';
 import 'package:android_app/screens/interview/interview_setup_screen.dart';
 import 'package:android_app/screens/interview/previous_interview_screen.dart';
+import 'package:android_app/screens/profile/notifications_screen.dart';
+import 'package:android_app/screens/profile/personal_information_screen.dart';
 import 'package:android_app/screens/profile/profile_screen.dart';
+import 'package:android_app/screens/profile/security_screen.dart';
 import 'package:android_app/screens/progress/progress_screen.dart';
 import 'package:android_app/screens/resume/resume_prep_screen.dart';
 import 'package:android_app/screens/targeted/targeted_interview_screen.dart';
@@ -137,6 +140,22 @@ class AIInterviewPrepApp extends StatelessWidget {
         GetPage(
           name: '/targeted-interview',
           page: () => const TargetedInterviewScreen(),
+        ),
+
+        GetPage(
+          name: '/personal-information',
+          page: () =>
+          const PersonalInformationScreen(),
+        ),
+
+        GetPage(
+          name: '/security',
+          page: () => const SecurityScreen(),
+        ),
+
+        GetPage(
+          name: '/notifications',
+          page: () => const NotificationsScreen(),
         ),
 
         GetPage(

@@ -467,24 +467,26 @@ class InterviewController extends GetxController {
 
         final evaluations = <AnswerEvaluation>[];
 
-        for (var i = 0;
-        i < questions.length;
-        i++) {
-          final existingEvaluation =
-          i == currentQuestionIndex.value
-              ? lastEvaluation.value
-              : null;
+        for (var i = 0; i < questions.length; i++) {
+          final questionNumber = questions[i].questionNumber;
 
-          evaluations.add(
-            existingEvaluation ??
-                AnswerEvaluation(
-                  questionNumber:
-                  questions[i].questionNumber,
-                  score: 75,
-                  feedback:
-                  'Development evaluation.',
-                ),
+          // Find an evaluation that already exists for this question
+          final existingIndex = this.evaluations.indexWhere(
+                (item) => item.questionNumber == questionNumber,
           );
+
+          if (existingIndex != -1) {
+            evaluations.add(this.evaluations[existingIndex]);
+          } else {
+            // Question was never answered
+            evaluations.add(
+              AnswerEvaluation(
+                questionNumber: questionNumber,
+                score: 0,
+                feedback: 'No answer provided.',
+              ),
+            );
+          }
         }
 
         final totalScore = evaluations.fold<int>(

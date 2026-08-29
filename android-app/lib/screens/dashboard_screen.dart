@@ -457,28 +457,53 @@ class DashboardScreen extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          Row(
-            children: [
-              Expanded(
-                child: _buildInsightItem(
-                  icon: Icons.quiz_outlined,
-                  value:
-                  '${data.totalQuestionsAnswered}',
-                  label: 'Questions answered',
-                ),
-              ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isMobile = constraints.maxWidth < 600;
 
-              const SizedBox(width: 12),
+              if (isMobile) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildInsightItem(
+                      icon: Icons.quiz_outlined,
+                      value: '${data.totalQuestionsAnswered}',
+                      label: 'Questions answered',
+                    ),
 
-              Expanded(
-                child: _buildInsightItem(
-                  icon: Icons.description_outlined,
-                  value:
-                  '${data.resumeBasedInterviews}',
-                  label: 'Resume-based',
-                ),
-              ),
-            ],
+                    const SizedBox(height: 18),
+
+                    _buildInsightItem(
+                      icon: Icons.description_outlined,
+                      value: '${data.resumeBasedInterviews}',
+                      label: 'Resume-based',
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: _buildInsightItem(
+                      icon: Icons.quiz_outlined,
+                      value: '${data.totalQuestionsAnswered}',
+                      label: 'Questions answered',
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: _buildInsightItem(
+                      icon: Icons.description_outlined,
+                      value: '${data.resumeBasedInterviews}',
+                      label: 'Resume-based',
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
