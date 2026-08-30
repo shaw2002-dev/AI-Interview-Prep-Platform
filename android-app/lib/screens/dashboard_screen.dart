@@ -961,29 +961,31 @@ class DashboardScreen extends StatelessWidget {
       BuildContext context,
       DashboardModel data,
       ) {
-    return Column(
+    return Row(
+      crossAxisAlignment:
+      CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: _buildPerformanceCard(data),
-            ),
+        // Left column
+        Expanded(
+          flex: 3,
+          child: Column(
+            children: [
+              _buildPerformanceCard(data),
 
-            const SizedBox(width: 20),
+              const SizedBox(height: 20),
 
-            Expanded(
-              flex: 2,
-              child: _buildRecentInterviews(data),
-            ),
-          ],
+              _buildInsights(data),
+            ],
+          ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(width: 20),
 
-        _buildInsights(data),
+        // Right column
+        Expanded(
+          flex: 2,
+          child: _buildRecentInterviews(data),
+        ),
       ],
     );
   }

@@ -112,12 +112,25 @@ class AuthController extends GetxController {
 
   // check whether the JWT token is expired or not
   Future<void> checkAuthentication() async {
-    final loggedIn = await isLoggedIn();
+    try {
+      final hasToken = await isLoggedIn();
 
-  // if token didn't expired then it will automatically moved to the home page otherwise u need to login once again.
-    if(loggedIn) {
-      Get.offAllNamed('/home');
-    } else {
+      if (!hasToken) {
+        Get.offAllNamed('/login');
+        return;
+      }
+
+      final tokenValid =
+      await _authService.validateToken();
+
+      if (tokenValid) {
+        Get.offAllNamed('/home');
+      } else {
+        await TokenStorage.removeToken();
+        Get.offAllNamed('/login');
+      }
+    } catch (e) {
+      await TokenStorage.removeToken();
       Get.offAllNamed('/login');
     }
   }

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/auth_controller.dart';
@@ -353,8 +352,8 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
 
                           // SVG
-                          SvgPicture.asset(
-                            'assets/images/ai_interview_logo.svg',
+                          Image.asset(
+                            'assets/images/app_logo.png',
                             fit: BoxFit.contain,
                           ),
 

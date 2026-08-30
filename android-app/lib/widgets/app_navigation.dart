@@ -232,10 +232,11 @@ class AppNavigation extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.auto_awesome_rounded,
-              color: Colors.white,
-              size: 21,
+            child: Image.asset(
+              'assets/images/app_logo.png',
+              width: 21,
+              height: 21,
+              fit: BoxFit.contain,
             ),
           ),
 

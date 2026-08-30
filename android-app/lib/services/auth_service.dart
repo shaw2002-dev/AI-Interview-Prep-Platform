@@ -71,6 +71,15 @@ class AuthService {
     );
   }
 
+  Future<bool> validateToken() async {
+    final response = await _apiService.get(
+      '/users/me',
+      authenticated: true,
+    );
+
+    return response.statusCode == 200;
+  }
+
   Future<void> logout() async {
     await TokenStorage.removeToken();
   }

@@ -163,10 +163,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.person_add_alt_1_rounded,
-            size: 40,
-            color: Colors.white,
+          child: Image.asset(
+            'assets/images/app_logo.png',
+            width: 42,
+            height: 42,
+            fit: BoxFit.contain,
           ),
         ),
 

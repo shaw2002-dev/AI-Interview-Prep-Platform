@@ -142,10 +142,11 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.psychology_rounded,
-            size: 42,
-            color: Colors.white,
+          child: Image.asset(
+            'assets/images/app_logo.png',
+            width: 42,
+            height: 42,
+            fit: BoxFit.contain,
           ),
         ),
 
