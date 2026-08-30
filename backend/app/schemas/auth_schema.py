@@ -18,3 +18,10 @@ class TokenResponse(BaseModel):
 class UserResponse(BaseModel):
     full_name: str
     email:EmailStr
+    
+class UserUpdate(BaseModel):
+    full_name: str = Field(..., min_length=2)
+    
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=8)

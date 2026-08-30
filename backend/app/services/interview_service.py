@@ -232,6 +232,29 @@ class InterviewService:
                 status_code  = 404,
                 detail = "Question not found."
             )
+            
+        # Handle unanswered question
+        if not request.answer or not request.answer.strip():
+            selected_question["answer"] = ""
+            selected_question["score"] = 0
+            selected_question["feedback"] = "No answer provided."
+            
+            await db.interviews.update_one(
+                {
+                    "_id": interview["_id"]
+                },
+                {
+                    "$set": {
+                        "questions": interview["questions"]
+                    }
+                }
+            )
+            
+            return AnswerEvaluationResponse(
+                question_number=request.question_number,
+                score=0,
+                feedback="No answer provided."
+            )
                 
         evaluation = await MLClient.evaluate_answer(
             job_role = interview["job_role"],

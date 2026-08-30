@@ -55,41 +55,41 @@ class ProgressService:
                 )
             )
             
-            strongest = max(
-                topic_performance,
-                key = lambda item: item.average_score,
-                default = None
-            )
+        strongest = max(
+            topic_performance,
+            key = lambda item: item.average_score,
+            default = None
+        )
             
-            weakest = min(
-                topic_performance,
-                key = lambda item: item.average_score,
-                default = None
-            )
+        weakest = min(
+            topic_performance,
+            key = lambda item: item.average_score,
+            default = None
+        )
             
-            all_scores = [
-                score
-                for scores in topic_scores.values()
-                for score in scores
-            ]
+        all_scores = [
+            score
+            for scores in topic_scores.values()
+            for score in scores
+        ]
             
-            overall_average = (
-                (sum(all_scores) / len(all_scores)) * 10
-                if all_scores
-                else 0
-            )
+        overall_average = (
+            (sum(all_scores) / len(all_scores)) * 10
+            if all_scores
+            else 0
+        )
             
-            return ProgressResponse(
-                overall_average = round(overall_average,2),
-                strongest_topic = (
-                    strongest.topic
-                    if strongest
-                    else None
-                ),
-                weakest_topic = (
-                    weakest.topic
-                    if weakest
-                    else None
-                ),
-                topics = topic_performance
-            )
+        return ProgressResponse(
+            overall_average = round(overall_average,2),
+            strongest_topic = (
+                strongest.topic
+                if strongest
+                else None
+            ),
+            weakest_topic = (
+                weakest.topic
+                if weakest
+                else None
+            ),
+            topics = topic_performance
+        )

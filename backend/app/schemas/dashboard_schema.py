@@ -9,6 +9,11 @@ class RecentInterview(BaseModel):
     percentage: float | None = None
     created_at: datetime
     
+class PerformancePoint(BaseModel):
+    interview_id: str
+    score: float
+    completed_at: datetime
+    
 class DashboardResponse(BaseModel):
     total_interviews: int
     completed_interviews: int
@@ -18,8 +23,3 @@ class DashboardResponse(BaseModel):
     resume_based_interviews: int
     recent_interviews: list[RecentInterview]
     performance_trend: list[PerformancePoint]
-    
-class PerformancePoint(BaseModel):
-    interview_id: str
-    score: float
-    completed_at: datetime

@@ -50,7 +50,22 @@ class ResumeService:
 
         with open(filepath, "wb") as buffer:
             buffer.write(await file.read())
-
+            
+        await db.resumes.update_one(
+            {
+                "user_email": current_user["email"]
+                },
+            {
+                "$set": {
+                    "user_email": current_user["email"],
+                    "file_name": filename,
+                    "file_path": filepath,
+                    "uploaded_at": datetime.now(timezone.utc),
+                    }
+                },
+            upsert=True,  # this will update the existing user's resume in MongoDB preventing from holding the same user's resume multiple times.
+        )
+        
         return ResumeUploadResponse(
             file_name=filename,
             uploaded_at=datetime.now(timezone.utc),
@@ -64,8 +79,14 @@ class ResumeService:
         resume = await db.resumes.find_one(
             {
                 "user_email": current_user["email"]
-            }
-        )
+                }
+            )
+        
+        if not resume:
+            raise HTTPException(
+                status_code=404,
+                detail="No resume uploaded. Please upload a resume first.",
+            )
         
         parsed = await MLClient.parse_resume(
             resume["file_path"]

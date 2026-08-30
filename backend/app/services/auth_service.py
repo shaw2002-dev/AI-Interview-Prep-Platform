@@ -3,7 +3,8 @@ from fastapi import HTTPException, status
 from app.database.mongodb import db
 
 from app.schemas.auth_schema import(
-    SignupRequest
+    SignupRequest,
+    ChangePasswordRequest
 )
 
 from app.utils.password import(
@@ -78,3 +79,52 @@ class AuthService:
             "access_token": token,
             "token_type": "bearer"
         }
+    
+    @staticmethod
+    async def change_password(
+        current_user: dict,
+        data: ChangePasswordRequest
+    ):
+        existing_user = await db.users.find_one(
+            {"email": current_user["email"]}
+        )
+        
+        if not existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found."
+            )
+            
+        password_valid = verify_password(
+            data.current_password,
+            existing_user["password"]
+        )
+        
+        if not password_valid:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect."
+            )
+            
+        if data.current_password == data.new_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="New password must be different from the current password."
+            )
+            
+        new_hashed_password = hash_password(
+            data.new_password
+        )
+        
+        await db.users.update_one(
+            {"email": current_user["email"]},
+            {
+                "$set": {
+                    "password": new_hashed_password
+                }
+            }
+        )
+        
+        return {
+            "message": "Password changed successfully."
+         }

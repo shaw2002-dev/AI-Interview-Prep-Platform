@@ -17,7 +17,12 @@ class RecommendationService:
     ) -> RecommendationResponse:
         
         progress = await ProgressService.get_progress(current_user)
-        
+
+        if progress is None:
+         return RecommendationResponse(
+            recommendations=[]
+        )
+
         recommendations = []
         
         for topic in progress.topics:
