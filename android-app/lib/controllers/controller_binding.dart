@@ -22,10 +22,10 @@ class ControllerBinding extends Bindings {
         () => DashboardController()
     );
 
-    Get.lazyPut<InterviewController>(
-        () => InterviewController()
+    Get.put<InterviewController>(
+      InterviewController(),
+      permanent: true,
     );
-
     Get.lazyPut<InterviewTimer>(
           () => InterviewTimer(),
     );

@@ -38,6 +38,14 @@ class _InterviewHistoryScreenState
     await controller.loadInterviewHistory();
   }
 
+  List<InterviewHistoryItem> get completedInterviews {
+    return controller.interviewHistory
+        .where(
+          (item) => item.status.toLowerCase() == 'completed',
+    )
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppShell(
@@ -100,48 +108,25 @@ class _InterviewHistoryScreenState
     );
   }
 
-  Widget _buildHeader(
-      bool isMobile,
-      ) {
+  Widget _buildHeader(bool isMobile) {
     return Row(
       children: [
-        IconButton(
-          onPressed: () => Get.back(),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-          ),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor:
-            AppColors.textPrimary,
-          ),
-        ),
-
-        const SizedBox(width: 12),
-
         Expanded(
           child: Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Interview History',
                 style: TextStyle(
-                  fontSize:
-                  isMobile ? 26 : 34,
-                  fontWeight:
-                  FontWeight.w800,
-                  color:
-                  AppColors.textPrimary,
+                  fontSize: isMobile ? 26 : 34,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
                 ),
               ),
-
               const SizedBox(height: 5),
-
               const Text(
                 'Review your previous practice sessions and track your progress.',
-                style:
-                AppTextStyles.body,
+                style: AppTextStyles.body,
               ),
             ],
           ),
@@ -150,15 +135,10 @@ class _InterviewHistoryScreenState
         if (!isMobile)
           IconButton(
             onPressed: _refresh,
-            icon: const Icon(
-              Icons.refresh_rounded,
-            ),
-            style:
-            IconButton.styleFrom(
-              backgroundColor:
-              Colors.white,
-              foregroundColor:
-              AppColors.primary,
+            icon: const Icon(Icons.refresh_rounded),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
             ),
           ),
       ],
@@ -177,7 +157,7 @@ class _InterviewHistoryScreenState
       return _buildErrorState();
     }
 
-    if (controller.interviewHistory.isEmpty) {
+    if (completedInterviews.isEmpty) {
       return _buildEmptyState();
     }
 
@@ -216,8 +196,7 @@ class _InterviewHistoryScreenState
       bool isMobile,
       ) {
     return Column(
-      children: controller
-          .interviewHistory
+      children: completedInterviews
           .map(
             (item) => Padding(
           padding:

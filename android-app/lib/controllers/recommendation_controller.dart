@@ -15,6 +15,8 @@ class RecommendationController
   final recommendations =
       <RecommendationModel>[].obs;
 
+  final showAllRecommendations = false.obs;
+
   final isLoading = false.obs;
 
   final errorMessage = ''.obs;

@@ -1,4 +1,3 @@
-import 'interview_model.dart';
 
 class InterviewDetailModel {
   final String id;
@@ -22,29 +21,23 @@ class InterviewDetailModel {
   factory InterviewDetailModel.fromJson(
       Map<String, dynamic> json,
       ) {
-    final questionList =
-        json['questions'] as List? ?? [];
+    final questionList = json['questions'] as List? ?? [];
 
     return InterviewDetailModel(
-      id: json['id'] as String,
-      jobRole:
-      json['job_role'] as String,
-      difficulty:
-      json['difficulty'] as String,
-      totalQuestions:
-      json['total_questions'] as int,
-      status:
-      json['status'] as String,
+      id: (json['interview_id'] ?? json['id']).toString(),
+      jobRole: json['job_role'] as String? ?? 'Interview',
+      difficulty: json['difficulty'] as String? ?? '',
+      totalQuestions: json['total_questions'] as int? ??
+          questionList.length,
+      status: json['status'] as String? ?? 'completed',
       createdAt: DateTime.parse(
-        json['created_at'] as String,
+        (json['completed_at'] ?? json['created_at']).toString(),
       ),
       questions: questionList
           .map(
-            (item) =>
-            InterviewQuestionResult
-                .fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) => InterviewQuestionResult.fromJson(
+          item as Map<String, dynamic>,
+        ),
       )
           .toList(),
     );
@@ -70,16 +63,11 @@ class InterviewQuestionResult {
       Map<String, dynamic> json,
       ) {
     return InterviewQuestionResult(
-      questionNumber:
-      json['question_number'] as int,
-      question:
-      json['question'] as String,
-      answer:
-      json['answer'] as String? ?? '',
-      score:
-      json['score'] as int? ?? 0,
-      feedback:
-      json['feedback'] as String? ?? '',
+      questionNumber: json['question_number'] as int,
+      question: json['question'] as String,
+      answer: json['answer'] as String? ?? '',
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      feedback: json['feedback'] as String? ?? '',
     );
   }
 }

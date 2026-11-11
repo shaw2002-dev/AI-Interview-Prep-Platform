@@ -21,6 +21,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool obscurePassword = true;
 
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      controller.clearLoginForm();
+      controller.clearError();
+    });
+  }
+
+
   Future<void> _handleLogin() async {
     if(!_formKey.currentState!.validate()) {
       return;

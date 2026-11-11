@@ -206,7 +206,7 @@ class PreviousInterviewScreen
     );
 
     final maxScore =
-        interview.questions.length * 100;
+        interview.questions.length * 10;
 
     final percentage =
     maxScore == 0
@@ -334,9 +334,7 @@ class PreviousInterviewScreen
       ) {
     final strong =
         interview.questions
-            .where(
-              (q) => q.score >= 80,
-        )
+            .where((q) => q.score >= 8)
             .length;
 
     return Row(
@@ -715,7 +713,7 @@ class _ScoreBadge
         BorderRadius.circular(30),
       ),
       child: Text(
-        '$score%',
+        '$score/10',
         style: TextStyle(
           color: color,
           fontSize: 12,

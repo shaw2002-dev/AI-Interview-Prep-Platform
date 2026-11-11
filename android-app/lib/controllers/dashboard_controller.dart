@@ -1,12 +1,19 @@
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart';
 
 import '../core/network/api_exception.dart';
 import '../models/dashboard_model.dart';
+import '../controllers/interview_controller.dart';
 import '../services/dashboard_service.dart';
 
 class DashboardController extends GetxController {
   final DashboardService _dashboardService =
   DashboardService();
+
+  final InterviewController _interviewController =
+  Get.find<InterviewController>();
+
+  final RxBool hasActiveInterview = false.obs;
 
   final RxBool isLoading = false.obs;
 
@@ -20,6 +27,10 @@ class DashboardController extends GetxController {
     super.onInit();
 
     loadDashboard();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkActiveInterview();
+    });
   }
 
   Future<void> loadDashboard() async {
@@ -43,5 +54,10 @@ class DashboardController extends GetxController {
 
   Future<void> refreshDashboard() async {
     await loadDashboard();
+  }
+
+  Future<void> checkActiveInterview() async {
+    hasActiveInterview.value =
+    await _interviewController.restoreActiveInterview();
   }
 }

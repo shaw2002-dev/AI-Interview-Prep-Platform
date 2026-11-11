@@ -11,18 +11,23 @@ class InterviewService {
   final ApiService _apiService = ApiService.instance;
 
   Future<InterviewModel> createInterview({
-    required String jobRole,
+    String? jobRole,
     required String difficulty,
     required int totalQuestions,
   }) async {
+    final body = <String, dynamic>{
+      'difficulty': difficulty,
+      'total_questions': totalQuestions,
+    };
+
+    if (jobRole != null && jobRole.trim().isNotEmpty) {
+      body['job_role'] = jobRole.trim();
+    }
+
     final response = await _apiService.post(
       '/interviews',
       authenticated: true,
-      body: {
-        'job_role': jobRole,
-        'difficulty': difficulty,
-        'total_questions': totalQuestions,
-      },
+      body: body,
     );
 
     final data = _decode(response.body);
@@ -36,6 +41,94 @@ class InterviewService {
       message: _errorMessage(
         data,
         'Unable to create interview.',
+      ),
+    );
+  }
+
+  Future<Map<String, dynamic>> createTargetedInterview({
+    required String difficulty,
+    required int totalQuestions,
+  }) async {
+    final response = await _apiService.post(
+      '/interviews/targeted',
+      authenticated: true,
+      body: {
+        'difficulty': difficulty,
+        'total_questions': totalQuestions,
+      },
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200 ||
+        response.statusCode == 201) {
+      return data;
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to create targeted interview.',
+      ),
+    );
+  }
+
+  Future<List<InterviewQuestion>> generateTargetedQuestions(
+      String interviewId,
+      ) async {
+    final response = await _apiService.post(
+      '/interviews/$interviewId/generate-targeted-questions',
+      authenticated: true,
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200) {
+      final questions = data['questions'] as List;
+
+      return questions
+          .map(
+            (item) => InterviewQuestion.fromJson(
+          item as Map<String, dynamic>,
+        ),
+      )
+          .toList();
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to generate targeted questions.',
+      ),
+    );
+  }
+
+  Future<Map<String, dynamic>?> getActiveInterview() async {
+    final response = await _apiService.get(
+      '/interviews/active',
+      authenticated: true,
+    );
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      // Backend returns null when there is no active interview.
+      return null;
+    }
+
+    final data = _decode(response.body);
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to restore active interview.',
       ),
     );
   }
@@ -68,6 +161,37 @@ class InterviewService {
       message: _errorMessage(
         data,
         'Unable to generate interview questions.',
+      ),
+    );
+  }
+
+  Future<List<InterviewQuestion>> generateResumeQuestions(
+      String interviewId,
+      ) async {
+    final response = await _apiService.post(
+      '/interviews/$interviewId/generate-resume-questions',
+      authenticated: true,
+    );
+
+    final data = _decode(response.body);
+
+    if (response.statusCode == 200) {
+      final questions = data['questions'] as List;
+
+      return questions
+          .map(
+            (item) => InterviewQuestion.fromJson(
+          item as Map<String, dynamic>,
+        ),
+      )
+          .toList();
+    }
+
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: _errorMessage(
+        data,
+        'Unable to generate resume-based questions.',
       ),
     );
   }
@@ -155,29 +279,38 @@ class InterviewService {
     return fallback;
   }
 
-  Future<List<InterviewHistoryItem>>
-  getInterviewHistory() async {
-    final response =
-    await _apiService.get(
+
+  Future<List<InterviewHistoryItem>> getInterviewHistory() async {
+    final response = await _apiService.get(
       '/interviews',
       authenticated: true,
     );
 
-    final data = _decode(response.body);
-
     if (response.statusCode == 200) {
-      final interviews =
-          data['interviews'] as List? ?? [];
+      final decoded = jsonDecode(response.body);
+
+      // FastAPI currently returns a direct JSON list.
+      // Also support an object containing an "interviews" list.
+      final List<dynamic> interviews;
+
+      if (decoded is List) {
+        interviews = decoded;
+      } else if (decoded is Map<String, dynamic>) {
+        interviews = decoded['interviews'] as List? ?? [];
+      } else {
+        throw Exception('Invalid interview history response.');
+      }
 
       return interviews
           .map(
-            (item) =>
-            InterviewHistoryItem.fromJson(
-              item as Map<String, dynamic>,
-            ),
+            (item) => InterviewHistoryItem.fromJson(
+          item as Map<String, dynamic>,
+        ),
       )
           .toList();
     }
+
+    final data = _decode(response.body);
 
     throw ApiException(
       statusCode: response.statusCode,
@@ -188,29 +321,26 @@ class InterviewService {
     );
   }
 
-  Future<InterviewDetailModel>
-  getInterviewDetails(
+
+  Future<InterviewDetailModel> getInterviewDetails(
       String interviewId,
       ) async {
-    final response =
-    await _apiService.get(
-      '/interviews/$interviewId',
+    final response = await _apiService.get(
+      '/interviews/$interviewId/report',
       authenticated: true,
     );
 
     final data = _decode(response.body);
 
     if (response.statusCode == 200) {
-      return InterviewDetailModel.fromJson(
-        data,
-      );
+      return InterviewDetailModel.fromJson(data);
     }
 
     throw ApiException(
       statusCode: response.statusCode,
       message: _errorMessage(
         data,
-        'Unable to load interview details.',
+        'Unable to load interview report.',
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../controllers/interview_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/interview_timer.dart';
 import '../../models/resume_model.dart';
 import '../../widgets/ai_background.dart';
 
@@ -22,6 +23,8 @@ class _InterviewSetupScreenState
     extends State<InterviewSetupScreen> {
   final InterviewController controller =
   Get.find<InterviewController>();
+
+  final InterviewTimer timer = Get.find<InterviewTimer>();
 
   final TextEditingController jobRoleController =
   TextEditingController();
@@ -80,29 +83,37 @@ class _InterviewSetupScreenState
     final String? targetTopic =
     arguments?['targetTopic'];
 
-    if (jobRole.length < 2) {
-      Get.snackbar(
-        'Job role required',
-        'Enter the role you want to practice for.',
-        snackPosition: SnackPosition.BOTTOM,
+    if (!isResumeBased && !isTargeted && jobRole.length < 2) {
+      _showSetupSnackbar(
+        title: 'Job role required',
+        message: 'Enter the role you want to practice for.',
+        icon: Icons.work_outline_rounded,
+        accentColor: const Color(0xFFFFC857),
+        backgroundColor: const Color(0xFF3D321F),
       );
       return;
     }
 
-    final success =
-    await controller.createInterview(
-      jobRole: jobRole,
+    // Reset any previous interview's remaining time.
+    timer.reset();
+
+    final success = await controller.createInterview(
+      jobRole: (isResumeBased || isTargeted) ? null : jobRole,
       difficulty: selectedDifficulty,
       totalQuestions: questionCount.round(),
       isTargeted: isTargeted,
-      targetTopic: targetTopic,
+      targetTopic: null,
+      isResumeBased: isResumeBased,
     );
 
     if (!success) {
-      Get.snackbar(
-        'Unable to create interview',
-        controller.errorMessage.value,
-        snackPosition: SnackPosition.BOTTOM,
+      _showSetupSnackbar(
+        title: 'Unable to create interview',
+        message: controller.errorMessage.value,
+        icon: Icons.error_rounded,
+        accentColor: const Color(0xFFFF7373),
+        backgroundColor: const Color(0xFF402529),
+        duration: const Duration(seconds: 7),
       );
       return;
     }
@@ -111,16 +122,90 @@ class _InterviewSetupScreenState
     await controller.generateQuestions();
 
     if (!questionsGenerated) {
-      Get.snackbar(
-        'Unable to generate questions',
-        controller.errorMessage.value,
-        snackPosition: SnackPosition.BOTTOM,
+      final message = controller.errorMessage.value;
+
+      _showSetupSnackbar(
+        title: 'Question Generation Failed',
+        message: message.isNotEmpty
+            ? message
+            : 'Unable to generate questions. Please try again.',
+        icon: Icons.psychology_alt_rounded,
+        accentColor: const Color(0xFFFFA66B),
+        backgroundColor: const Color(0xFF423025),
+        duration: const Duration(seconds: 7),
       );
+
       return;
     }
 
     Get.toNamed('/interview');
   }
+
+
+  void _showSetupSnackbar({
+    required String title,
+    required String message,
+    required IconData icon,
+    required Color accentColor,
+    required Color backgroundColor,
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    if (message.isEmpty) return;
+
+    Get.closeCurrentSnackbar();
+
+    Get.snackbar(
+      '',
+      '',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 16,
+      ),
+      borderRadius: 18,
+      duration: duration,
+      animationDuration: const Duration(milliseconds: 350),
+      forwardAnimationCurve: Curves.easeOutCubic,
+      reverseAnimationCurve: Curves.easeInCubic,
+      isDismissible: true,
+      dismissDirection: DismissDirection.horizontal,
+      icon: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Icon(
+          icon,
+          color: accentColor,
+          size: 28,
+        ),
+      ),
+      titleText: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      messageText: Text(
+        message,
+        style: const TextStyle(
+          color: Color(0xFFE2E8F0),
+          fontSize: 13,
+          height: 1.4,
+        ),
+      ),
+      boxShadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.18),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -293,54 +378,43 @@ class _InterviewSetupScreenState
             style: AppTextStyles.heading3,
           ),
 
-          if (isTargeted && targetTopic != null) ...[
+          if (isTargeted) ...[
             const SizedBox(height: 14),
 
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(
-                  alpha: 0.06,
-                ),
+                color: AppColors.primary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.primary.withValues(
-                    alpha: 0.15,
-                  ),
+                  color: AppColors.primary.withValues(alpha: 0.15),
                 ),
               ),
-              child: Row(
+              child: const Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.track_changes_rounded,
                     color: AppColors.primary,
                   ),
-
-                  const SizedBox(width: 10),
-
+                  SizedBox(width: 10),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Targeted Practice',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-
-                        const SizedBox(height: 3),
-
                         Text(
-                          'Focus: $targetTopic',
-                          style: const TextStyle(
+                          'Weak Topic Practice',
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primary,
                           ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Questions will cover multiple topics where '
+                              'you need improvement, based on your previous interviews.',
+                          style: AppTextStyles.caption,
                         ),
                       ],
                     ),
@@ -422,26 +496,25 @@ class _InterviewSetupScreenState
 
           const SizedBox(height: 24),
 
-          const Text(
-            'Job role',
-            style: AppTextStyles.bodyMedium,
-          ),
+          if (!isResumeBased && !isTargeted) ...[
+            const Text(
+              'Job role',
+              style: AppTextStyles.bodyMedium,
+            ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          TextField(
-            controller: jobRoleController,
-            textInputAction:
-            TextInputAction.done,
-            decoration:
-            const InputDecoration(
-              hintText:
-              'e.g. Android Developer',
-              prefixIcon: Icon(
-                Icons.work_outline_rounded,
+            TextField(
+              controller: jobRoleController,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(
+                hintText: 'e.g. Android Developer',
+                prefixIcon: Icon(Icons.work_outline_rounded),
               ),
             ),
-          ),
+
+            const SizedBox(height: 28),
+          ],
 
           const SizedBox(height: 28),
 
@@ -624,19 +697,19 @@ class _InterviewSetupScreenState
 
     switch (selectedDifficulty.toLowerCase()) {
       case 'easy':
-        minutesPerQuestion = 2;
-        break;
-
-      case 'medium':
-        minutesPerQuestion = 3;
-        break;
-
-      case 'hard':
         minutesPerQuestion = 4;
         break;
 
+      case 'medium':
+        minutesPerQuestion = 6;
+        break;
+
+      case 'hard':
+        minutesPerQuestion = 8;
+        break;
+
       default:
-        minutesPerQuestion = 3;
+        minutesPerQuestion = 6;
     }
 
     return questionCount.round() * minutesPerQuestion;

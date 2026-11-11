@@ -26,6 +26,10 @@ class InterviewController extends GetxController {
 
   final RxBool isTargetedInterview = false.obs;
 
+  bool isResumeBasedInterview = false;
+
+  bool canRetryGeneration = true;
+
   final RxString targetTopic = ''.obs;
 
   final RxList<InterviewHistoryItem>
@@ -51,6 +55,8 @@ class InterviewController extends GetxController {
       <String>[].obs;
 
   final RxInt currentQuestionIndex = 0.obs;
+
+  final Rxn<DateTime> interviewExpiresAt = Rxn<DateTime>();
 
   final Rxn<InterviewDetailModel>
   selectedInterview =
@@ -144,11 +150,12 @@ class InterviewController extends GetxController {
   }
 
   Future<bool> createInterview({
-    required String jobRole,
+    required String? jobRole,
     required String difficulty,
     required int totalQuestions,
     bool isTargeted = false,
     String? targetTopic,
+    bool isResumeBased = false,
   }) async {
     try {
       isLoading.value = true;
@@ -156,23 +163,40 @@ class InterviewController extends GetxController {
 
       isTargetedInterview.value = isTargeted;
       this.targetTopic.value = targetTopic ?? '';
+      isResumeBasedInterview = isResumeBased;
 
-      final result =
-      await _interviewService.createInterview(
-        jobRole: jobRole,
-        difficulty: difficulty,
-        totalQuestions: totalQuestions,
-      );
+      if (isTargeted) {
+        final result =
+        await _interviewService.createTargetedInterview(
+          difficulty: difficulty,
+          totalQuestions: totalQuestions,
+        );
 
-      interview.value = result;
+        interview.value = InterviewModel(
+          id: result['interview_id'] as String,
+          jobRole: 'Weak Topics',
+          difficulty: result['difficulty'] as String,
+          totalQuestions: result['total_questions'] as int,
+          status: result['status'] as String,
+          createdAt: DateTime.now(),
+        );
+      } else {
+        final result =
+        await _interviewService.createInterview(
+          jobRole: jobRole,
+          difficulty: difficulty,
+          totalQuestions: totalQuestions,
+        );
+
+        interview.value = result;
+      }
 
       return true;
     } on ApiException catch (error) {
       errorMessage.value = error.message;
       return false;
     } catch (_) {
-      errorMessage.value =
-      'Unable to create interview.';
+      errorMessage.value = 'An error occurred while creating your interview.';
       return false;
     } finally {
       isLoading.value = false;
@@ -182,6 +206,8 @@ class InterviewController extends GetxController {
   Future<bool> generateQuestions() async {
     final currentInterview =
         interview.value;
+
+    canRetryGeneration = true;
 
     if (currentInterview == null) {
       errorMessage.value =
@@ -220,10 +246,23 @@ class InterviewController extends GetxController {
       }
 
       final result = await _withRetry(
-            () => _interviewService
-            .generateQuestions(
-          currentInterview.id,
-        ),
+            () {
+          if (isTargetedInterview.value) {
+            return _interviewService.generateTargetedQuestions(
+              currentInterview.id,
+            );
+          }
+
+          if (isResumeBasedInterview) {
+            return _interviewService.generateResumeQuestions(
+              currentInterview.id,
+            );
+          }
+
+          return _interviewService.generateQuestions(
+            currentInterview.id,
+          );
+        },
       );
 
       questions.assignAll(result);
@@ -401,24 +440,32 @@ class InterviewController extends GetxController {
     ) {
       try {
         return await action();
-      } catch (error) {
-        lastError = error;
-
-        if (attempt ==
-            AppConfig.maxRetryAttempts) {
+      } on ApiException catch (error) {
+        // Never retry quota, authentication or client errors.
+        if (error.statusCode == 429 ||
+            error.statusCode < 500) {
           rethrow;
         }
 
-        await Future.delayed(
-          AppConfig.retryDelay,
-        );
+        lastError = error;
+
+        if (attempt == AppConfig.maxRetryAttempts) {
+          rethrow;
+        }
+
+        await Future.delayed(AppConfig.retryDelay);
+      } catch (error) {
+        lastError = error;
+
+        if (attempt == AppConfig.maxRetryAttempts) {
+          rethrow;
+        }
+
+        await Future.delayed(AppConfig.retryDelay);
       }
     }
 
-    throw lastError ??
-        Exception(
-          'Request failed.',
-        );
+    throw lastError ?? Exception('Request failed.');
   }
 
   void _saveEvaluation(
@@ -538,6 +585,104 @@ class InterviewController extends GetxController {
     }
   }
 
+  Future<bool> restoreActiveInterview() async {
+    try {
+      isLoading.value = true;
+      canRetryGeneration = true;
+      errorMessage.value = '';
+
+      final data = await _interviewService.getActiveInterview();
+
+      if (data == null) {
+        return false;
+      }
+
+      // Restore interview details.
+      interview.value = InterviewModel.fromJson({
+        'id': data['interview_id'],
+        'job_role': data['job_role'] ?? 'Resume-Based',
+        'difficulty': data['difficulty'],
+        'total_questions': data['total_questions'],
+        'status': data['status'],
+        'created_at': data['started_at'],
+      });
+
+      // Restore expiry time.
+      interviewExpiresAt.value = DateTime.parse(
+        data['expires_at'],
+      ).toLocal();
+
+      // Restore questions.
+      final savedQuestions = data['questions'] as List? ?? [];
+
+      questions.assignAll(
+        savedQuestions.map(
+              (item) => InterviewQuestion.fromJson(
+            Map<String, dynamic>.from(item),
+          ),
+        ),
+      );
+
+      // Restore saved answers and evaluations.
+      submittedAnswers.clear();
+      evaluations.clear();
+
+      for (final item in savedQuestions) {
+        final question = Map<String, dynamic>.from(item);
+
+        submittedAnswers.add(
+          question['answer']?.toString() ?? '',
+        );
+
+        if (question['answer'] != null &&
+            question['answer'].toString().isNotEmpty) {
+          evaluations.add(
+            AnswerEvaluation.fromJson({
+              'question_number': question['question_number'],
+              'score': question['score'] ?? 0,
+              'feedback': question['feedback'] ?? '',
+            }),
+          );
+        }
+      }
+
+      // Restore the current question position.
+      final questionNumber =
+          data['current_question_number'] as int? ?? 1;
+
+      currentQuestionIndex.value = questions.isEmpty
+          ? 0
+          : (questionNumber - 1).clamp(0, questions.length - 1);
+
+      // Restore interview type.
+      isTargetedInterview.value =
+          data['interview_type'] == 'targeted';
+
+      targetTopic.value = data['topic']?.toString() ?? '';
+
+      if (questions.isEmpty) {
+        canRetryGeneration = false;
+
+        interviewState.value = InterviewState.error;
+        errorMessage.value =
+        'This interview has no saved questions yet. '
+            'Please start a new interview when AI question generation is available.';
+      } else {
+        interviewState.value = InterviewState.answering;
+      }
+
+      return true;
+    } on ApiException catch (error) {
+      errorMessage.value = error.message;
+      return false;
+    } catch (error) {
+      errorMessage.value = 'Unable to restore your interview.';
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   void resetInterview() {
     interview.value = null;
     questions.clear();
@@ -548,7 +693,9 @@ class InterviewController extends GetxController {
     completionResult.value = null;
     errorMessage.value = '';
     isTargetedInterview.value = false;
+    isResumeBasedInterview = false;
     targetTopic.value = '';
+    interviewExpiresAt.value = null;
   }
 
   Future<void> loadInterviewHistory() async {

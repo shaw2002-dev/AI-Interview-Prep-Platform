@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/interview_controller.dart';
@@ -402,18 +403,17 @@ class InterviewResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFeedbackCard(String feedback,
-      bool isMobile,) {
+
+  Widget _buildFeedbackCard(
+      String feedback,
+      bool isMobile,
+      ) {
     return Container(
       width: double.infinity,
-      padding:
-      EdgeInsets.all(
-        isMobile ? 20 : 26,
-      ),
+      padding: EdgeInsets.all(isMobile ? 20 : 26),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(
+        borderRadius: BorderRadius.circular(
           AppDimensions.radiusLarge,
         ),
         border: Border.all(
@@ -421,8 +421,7 @@ class InterviewResultScreen extends StatelessWidget {
         ),
       ),
       child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -430,38 +429,54 @@ class InterviewResultScreen extends StatelessWidget {
                 height: 42,
                 width: 42,
                 decoration: BoxDecoration(
-                  color:
-                  AppColors.primary
-                      .withValues(
+                  color: AppColors.primary.withValues(
                     alpha: 0.08,
                   ),
-                  borderRadius:
-                  BorderRadius.circular(
-                    12,
-                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.auto_awesome_rounded,
-                  color:
-                  AppColors.primary,
+                  color: AppColors.primary,
                 ),
               ),
-
               const SizedBox(width: 12),
-
               const Text(
                 'AI Feedback',
-                style:
-                AppTextStyles.heading3,
+                style: AppTextStyles.heading3,
               ),
             ],
           ),
 
           const SizedBox(height: 18),
 
-          Text(
-            feedback,
-            style: AppTextStyles.body,
+          MarkdownBody(
+            data: feedback,
+            selectable: true,
+            styleSheet: MarkdownStyleSheet(
+              p: AppTextStyles.body.copyWith(
+                height: 1.7,
+              ),
+              h1: AppTextStyles.heading2,
+              h2: AppTextStyles.heading3,
+              h3: AppTextStyles.heading3.copyWith(
+                fontSize: 17,
+              ),
+              strong: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+              listBullet: AppTextStyles.body,
+              blockquote: AppTextStyles.body.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              horizontalRuleDecoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: AppColors.border,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),

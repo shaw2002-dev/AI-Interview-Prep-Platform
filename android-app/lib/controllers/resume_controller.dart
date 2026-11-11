@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:get/get.dart';
 
@@ -93,21 +94,18 @@ class ResumeController extends GetxController {
   Future<bool> parseResume() async {
     try {
       isParsing.value = true;
-
       errorMessage.value = '';
+      successMessage.value = '';
 
-      final result =
-      await _resumeService.parseResume();
+      final result = await _resumeService.parseResume();
 
       resumeData.value = result.resume;
-
-      successMessage.value =
-      'Resume analyzed successfully.';
+      successMessage.value = 'Resume analyzed successfully.';
 
       return true;
     } catch (e) {
-      errorMessage.value =
-          _cleanError(e);
+      errorMessage.value = _cleanError(e);
+      successMessage.value = '';
       return false;
     } finally {
       isParsing.value = false;
@@ -134,10 +132,23 @@ class ResumeController extends GetxController {
   }
 
   String _cleanError(dynamic error) {
-    final message = error.toString();
+    String message = error.toString();
 
+    // Remove Exception prefix
     if (message.startsWith('Exception: ')) {
-      return message.substring(11);
+      message = message.substring(11);
+    }
+
+    // Extract the detail message from JSON
+    try {
+      final decoded = jsonDecode(message);
+
+      if (decoded is Map<String, dynamic> &&
+          decoded['detail'] is String) {
+        return decoded['detail'];
+      }
+    } catch (_) {
+      // If the error is not JSON, use the original message.
     }
 
     return message;

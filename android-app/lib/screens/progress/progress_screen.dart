@@ -247,48 +247,26 @@ class _ProgressScreenState
     );
   }
 
-  Widget _buildHeader(
-      bool isMobile,
-      ) {
+
+  Widget _buildHeader(bool isMobile) {
     return Row(
       children: [
-        IconButton(
-          onPressed: () => Get.back(),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-          ),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor:
-            AppColors.textPrimary,
-          ),
-        ),
-
-        const SizedBox(width: 12),
-
         Expanded(
           child: Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Your Progress',
                 style: TextStyle(
-                  fontSize:
-                  isMobile ? 27 : 34,
-                  fontWeight:
-                  FontWeight.w800,
-                  color:
-                  AppColors.textPrimary,
+                  fontSize: isMobile ? 27 : 34,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
                 ),
               ),
-
               const SizedBox(height: 5),
-
               const Text(
                 'Track your interview preparation journey.',
-                style:
-                AppTextStyles.body,
+                style: AppTextStyles.body,
               ),
             ],
           ),
@@ -785,57 +763,42 @@ class _ProgressScreenState
           else
             ...interviews.map(
                   (interview) {
-                return ListTile(
-                  contentPadding:
-                  EdgeInsets.zero,
-                  leading: Container(
-                    height: 40,
-                    width: 40,
-                    decoration:
-                    BoxDecoration(
-                      color:
-                      AppColors.primary
-                          .withValues(
-                        alpha: 0.08,
+                    return Material(
+                      color: Colors.transparent,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.psychology_rounded,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        title: Text(
+                          interview.jobRole,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${interview.difficulty} • '
+                              '${interview.totalQuestions} questions • '
+                              '${_formatInterviewDate(interview.createdAt)}',
+                        ),
+                        trailing: const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 15,
+                        ),
+                        onTap: () {
+                          Get.toNamed('/interview-history');
+                        },
                       ),
-                      borderRadius:
-                      BorderRadius
-                          .circular(
-                        12,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons
-                          .psychology_rounded,
-                      color:
-                      AppColors.primary,
-                    ),
-                  ),
-                  title: Text(
-                    interview.jobRole,
-                    style:
-                    const TextStyle(
-                      fontWeight:
-                      FontWeight.w700,
-                    ),
-                  ),
-                  subtitle: Text(
-                    '${interview.difficulty} • '
-                        '${interview.totalQuestions} questions • '
-                        '${_formatInterviewDate(interview.createdAt)}',
-                  ),
-                  trailing:
-                  const Icon(
-                    Icons
-                        .arrow_forward_ios_rounded,
-                    size: 15,
-                  ),
-                  onTap: () {
-                    Get.toNamed(
-                      '/interview-history',
                     );
-                  },
-                );
               },
             ),
         ],

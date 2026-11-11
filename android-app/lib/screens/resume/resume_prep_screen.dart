@@ -80,7 +80,7 @@ class ResumePrepScreen extends StatelessWidget {
 
         if (resume != null) ...[
           const SizedBox(height: 20),
-          _buildResumeInsights(resume, isMobile),
+          _buildResumeAction(resume),
         ],
       ],
     );
@@ -131,6 +131,75 @@ class ResumePrepScreen extends StatelessWidget {
           color: AppColors.primary,
         ),
       ],
+    );
+  }
+
+
+  Widget _buildResumeAction(ResumeData resume) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        border: Border.all(
+          color: AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.check_circle_rounded,
+                color: Color(0xFF16A36A),
+                size: 24,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Resume Ready',
+                  style: AppTextStyles.heading3,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Your resume has been successfully processed. '
+                'You can now start a personalized interview.',
+            style: AppTextStyles.body,
+          ),
+
+          const SizedBox(height: 20),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Get.toNamed(
+                  '/interview-setup',
+                  arguments: {
+                    'isResumeBased': true,
+                    'resumeData': resume,
+                  },
+                );
+              },
+              icon: const Icon(
+                Icons.play_arrow_rounded,
+              ),
+              label: const Text(
+                'Start Resume-Based Interview',
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -297,179 +366,50 @@ class ResumePrepScreen extends StatelessWidget {
     );
   }
 
+
   Widget _buildMessageCard(
       String message,
       bool success,
       ) {
+    final backgroundColor = success
+        ? const Color(0xFF1F3B32)
+        : const Color(0xFF402529);
+
+    final accentColor = success
+        ? const Color(0xFF65D6A0)
+        : const Color(0xFFFF7373);
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: success
-            ? AppColors.success
-            .withValues(alpha: 0.08)
-            : const Color(0xFFFFF1F1),
-        borderRadius:
-        BorderRadius.circular(14),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             success
                 ? Icons.check_circle_rounded
-                : Icons.error_outline_rounded,
-            color: success
-                ? AppColors.success
-                : const Color(0xFFD14343),
+                : Icons.error_rounded,
+            color: accentColor,
+            size: 24,
           ),
 
-          const SizedBox(width: 10),
+          const SizedBox(width: 14),
 
           Expanded(
             child: Text(
               message,
-              style: AppTextStyles.body,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResumeInsights(
-      ResumeData resume,
-      bool isMobile,
-      ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isMobile ? 20 : 26,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(
-          AppDimensions.radiusLarge,
-        ),
-        border: Border.all(
-          color: AppColors.border,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Resume Insights',
-            style: AppTextStyles.heading3,
-          ),
-
-          const SizedBox(height: 6),
-
-          Text(
-            resume.name.isEmpty
-                ? 'Resume analyzed'
-                : resume.name,
-            style: AppTextStyles.body,
-          ),
-
-          const SizedBox(height: 22),
-
-          _buildInsightSection(
-            'Skills',
-            Icons.code_rounded,
-            resume.skills,
-          ),
-
-          _buildInsightSection(
-            'Projects',
-            Icons.folder_rounded,
-            resume.projects,
-          ),
-
-          _buildInsightSection(
-            'Experience',
-            Icons.work_history_rounded,
-            resume.experience,
-          ),
-
-          _buildInsightSection(
-            'Education',
-            Icons.school_rounded,
-            resume.education,
-          ),
-
-          const SizedBox(height: 4),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Get.toNamed(
-                  '/interview-setup',
-                  arguments: {
-                    'isResumeBased': true,
-                    'resumeData': resume,
-                  },
-                );
-              },
-              icon: const Icon(
-                Icons.play_arrow_rounded,
-              ),
-              label: const Text(
-                'Start Resume-Based Interview',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInsightSection(
-      String title,
-      IconData icon,
-      List<String> items,
-      ) {
-    if (items.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(
-        bottom: 20,
-      ),
-      child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 19,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style:
-                AppTextStyles.bodyMedium,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          ...items.map(
-                (item) => Padding(
-              padding:
-              const EdgeInsets.only(
-                bottom: 7,
-              ),
-              child: Text(
-                '• $item',
-                style: AppTextStyles.body,
+              style: const TextStyle(
+                color: Color(0xFFF1F5F9),
+                fontSize: 14,
+                height: 1.5,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),

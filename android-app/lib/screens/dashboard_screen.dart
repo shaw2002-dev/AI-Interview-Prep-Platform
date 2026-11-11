@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../models/dashboard_model.dart';
+import '../../controllers/interview_controller.dart';
 import '../../widgets/ai_background.dart';
 import '../controllers/recommendation_controller.dart';
 import '../models/recommendation_model.dart';
@@ -18,6 +19,9 @@ class DashboardScreen extends StatelessWidget {
 
   final DashboardController controller =
   Get.find<DashboardController>();
+
+  final InterviewController interviewController =
+  Get.find<InterviewController>();
 
   final RecommendationController recommendationController =
   Get.find<RecommendationController>();
@@ -94,6 +98,17 @@ class DashboardScreen extends StatelessWidget {
                   const SizedBox(height: 32),
 
                   _buildHeroCard(context),
+
+                  const SizedBox(height: 16),
+
+                  Obx(() {
+                    if (!Get.find<DashboardController>()
+                        .hasActiveInterview.value) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return _buildResumeInterviewCard();
+                  }),
 
                   const SizedBox(height: 24),
 
@@ -466,9 +481,9 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildInsightItem(
-                      icon: Icons.quiz_outlined,
-                      value: '${data.totalQuestionsAnswered}',
-                      label: 'Questions answered',
+                      icon: Icons.track_changes_rounded,
+                      value: '${data.targetedInterviews}',
+                      label: 'Targeted Interviews',
                     ),
 
                     const SizedBox(height: 18),
@@ -614,45 +629,79 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _buildRecommendationList() {
-    final recommendations =
-        recommendationController.recommendations;
+    return Obx(() {
+      // Copy recommendations so the original list remains unchanged.
+      final recommendations = [
+        ...recommendationController.recommendations,
+      ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Recommended for you',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
+      // Show the lowest-scoring topics first.
+      recommendations.sort(
+            (a, b) => a.score.compareTo(b.score),
+      );
+
+      const int initialLimit = 3;
+
+      final showAll =
+          recommendationController.showAllRecommendations.value;
+
+      final visibleRecommendations = showAll
+          ? recommendations
+          : recommendations.take(initialLimit).toList();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Recommended for you',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ),
 
-        const SizedBox(height: 6),
+          const SizedBox(height: 6),
 
-        const Text(
-          'Focus on the areas that need the most attention.',
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.textMuted,
+          const Text(
+            'Focus on the areas that need the most attention.',
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.textMuted,
+            ),
           ),
-        ),
 
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-        ...recommendations.map(
-              (recommendation) =>
-              Padding(
-                padding: const EdgeInsets.only(
-                  bottom: 12,
+          ...visibleRecommendations.map(
+                (recommendation) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _buildRecommendationCard(recommendation),
+            ),
+          ),
+
+          if (recommendations.length > initialLimit)
+            Center(
+              child: TextButton.icon(
+                onPressed: () {
+                  recommendationController
+                      .showAllRecommendations
+                      .toggle();
+                },
+                icon: Icon(
+                  showAll
+                      ? Icons.expand_less
+                      : Icons.expand_more,
                 ),
-                child: _buildRecommendationCard(
-                  recommendation,
+                label: Text(
+                  showAll
+                      ? 'Show Less'
+                      : 'View All (${recommendations.length})',
                 ),
               ),
-        ),
-      ],
-    );
+            ),
+        ],
+      );
+    });
   }
 
   Widget _buildRecommendationCard(
@@ -1053,8 +1102,19 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildPerformanceChart(
       List<PerformancePoint> points,
       ) {
+    // Sort by completion date: oldest to newest.
+    final sortedPoints = [...points]
+      ..sort(
+            (a, b) => a.completedAt.compareTo(b.completedAt),
+      );
+
+    // Keep only the latest 10 interviews.
+    final lastTenPoints = sortedPoints.length > 10
+        ? sortedPoints.sublist(sortedPoints.length - 10)
+        : sortedPoints;
+
     return PerformanceChart(
-      points: points,
+      points: lastTenPoints,
     );
   }
 
@@ -1127,133 +1187,208 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+
   Widget _buildResumePreparationCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(
           AppDimensions.radiusLarge,
         ),
-        border: Border.all(
-          color: AppColors.border,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(
-                alpha: 0.08,
+        onTap: () {
+          Get.toNamed('/resume-prep');
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(
+              AppDimensions.radiusLarge,
+            ),
+            border: Border.all(
+              color: AppColors.border,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(
+                    alpha: 0.08,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.description_rounded,
+                  color: AppColors.primary,
+                ),
               ),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Icon(
-              Icons.description_rounded,
-              color: AppColors.primary,
-            ),
-          ),
-
-          const SizedBox(width: 15),
-
-          const Expanded(
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Resume-Based Preparation',
-                  style: AppTextStyles.bodyMedium,
+              const SizedBox(width: 15),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Resume-Based Preparation',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Prepare questions based on your resume, skills and projects.',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
                 ),
-                SizedBox(height: 5),
-                Text(
-                  'Prepare questions based on your resume, skills and projects.',
-                  style: AppTextStyles.caption,
-                ),
-              ],
-            ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 17,
+              ),
+            ],
           ),
-
-          IconButton(
-            onPressed: () {
-              Get.toNamed('/resume-prep');
-            },
-            icon: const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 17,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+
+
+  Widget _buildResumeInterviewCard() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(
+          AppDimensions.radiusLarge,
+        ),
+        onTap: () {
+          Get.toNamed('/interview');
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(
+              AppDimensions.radiusLarge,
+            ),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.play_circle_outline_rounded,
+                  color: AppColors.primary,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 15),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Resume Interview',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Continue your unfinished interview from where you left off.',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 17,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
 
   Widget _buildTargetedInterviewCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(
           AppDimensions.radiusLarge,
         ),
-        border: Border.all(
-          color: AppColors.border,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 52,
-            width: 52,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(
-                alpha: 0.08,
+        onTap: () {
+          Get.toNamed('/targeted-interview');
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(
+              AppDimensions.radiusLarge,
+            ),
+            border: Border.all(
+              color: AppColors.border,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(
+                    alpha: 0.08,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(
+                  Icons.track_changes_rounded,
+                  color: AppColors.primary,
+                ),
               ),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Icon(
-              Icons.track_changes_rounded,
-              color: AppColors.primary,
-            ),
-          ),
-
-          const SizedBox(width: 15),
-
-          const Expanded(
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Targeted Interview',
-                  style: AppTextStyles.bodyMedium,
+              const SizedBox(width: 15),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Targeted Interview',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Practice specifically for your target role and company.',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
                 ),
-                SizedBox(height: 5),
-                Text(
-                  'Practice specifically for your target role and company.',
-                  style: AppTextStyles.caption,
-                ),
-              ],
-            ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 17,
+              ),
+            ],
           ),
-
-          IconButton(
-            onPressed: () {
-              Get.toNamed('/targeted-interview');
-            },
-            icon: const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 17,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
 
   Widget _buildInterviewItem(
       RecentInterview interview,

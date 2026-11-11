@@ -66,9 +66,15 @@ class _InterviewScreenState extends State<InterviewScreen> {
       questionCount: questionCount,
     );
 
-    timer.start(
-      minutes: durationInMinutes,
-    );
+    if (timer.remainingSeconds.value > 0) {
+      // Resume the existing interview timer.
+      timer.resume();
+    } else {
+      // Start a fresh timer for a new interview.
+      timer.start(
+        minutes: durationInMinutes,
+      );
+    }
 
     _timerWorker = ever<int>(
       timer.remainingSeconds,
@@ -82,7 +88,7 @@ class _InterviewScreenState extends State<InterviewScreen> {
   void dispose() {
     _timerWorker?.dispose();
 
-    timer.stop();
+    timer.pause();
 
     answerController.dispose();
     answerFocusNode.dispose();
@@ -98,15 +104,13 @@ class _InterviewScreenState extends State<InterviewScreen> {
         !_hasShownWarning) {
       _hasShownWarning = true;
 
-      Get.snackbar(
-        '1 minute remaining',
-        'Try to finish your current answer.',
-        snackPosition:
-        SnackPosition.BOTTOM,
-        margin:
-        const EdgeInsets.all(16),
-        duration:
-        const Duration(seconds: 4),
+      _showAppSnackbar(
+        title: '1 minute remaining',
+        message: 'Try to finish your current answer.',
+        icon: Icons.timer_rounded,
+        accentColor: const Color(0xFFFFC857),
+        backgroundColor: const Color(0xFF3D321F),
+        duration: const Duration(seconds: 6),
       );
     }
 
@@ -117,6 +121,70 @@ class _InterviewScreenState extends State<InterviewScreen> {
       _handleTimeExpired();
     }
   }
+
+
+  void _showAppSnackbar({
+    required String title,
+    required String message,
+    required IconData icon,
+    required Color accentColor,
+    required Color backgroundColor,
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    Get.closeCurrentSnackbar();
+
+    Get.snackbar(
+      '',
+      '',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 16,
+      ),
+      borderRadius: 18,
+      duration: duration,
+      animationDuration: const Duration(milliseconds: 350),
+      forwardAnimationCurve: Curves.easeOutBack,
+      reverseAnimationCurve: Curves.easeInCubic,
+      isDismissible: true,
+      dismissDirection: DismissDirection.horizontal,
+      icon: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Icon(
+          icon,
+          color: accentColor,
+          size: 28,
+        ),
+      ),
+      titleText: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      messageText: Text(
+        message,
+        style: const TextStyle(
+          color: Color(0xFFD1D5E5),
+          fontSize: 13,
+          height: 1.4,
+        ),
+      ),
+      boxShadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.18),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
 
   Future<void> _toggleListening() async {
     if (_isListening) {
@@ -188,34 +256,74 @@ class _InterviewScreenState extends State<InterviewScreen> {
     );
   }
 
+
   Future<void> _handleTimeExpired() async {
     FocusScope.of(context).unfocus();
 
-    Get.dialog(
-      AlertDialog(
-        title: const Text(
-          'Time is up',
-        ),
-        content: const Text(
-          'Your interview time has ended. '
-              'We will finish this session and show your result.',
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
+    bool isFinishing = false;
 
-              await _finishInterview();
-            },
-            child: const Text(
-              'View Result',
+    Get.dialog(
+      StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Time is up'),
+            content: const Text(
+              'Your interview time has ended. '
+                  'We will finish this session and show your result.',
             ),
-          ),
-        ],
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: isFinishing
+                      ? null
+                      : () async {
+                    setDialogState(() {
+                      isFinishing = true;
+                    });
+
+                    final success =
+                    await controller.completeInterview();
+
+                    if (!mounted) return;
+
+                    if (!success) {
+                      setDialogState(() {
+                        isFinishing = false;
+                      });
+
+                      _showError(
+                        controller.errorMessage.value,
+                      );
+                      return;
+                    }
+
+                    timer.stop();
+
+                    Get.back();
+                    Get.toNamed('/interview-result');
+                  },
+                  child: isFinishing
+                      ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                      : const Text('View Result'),
+                ),
+              ),
+            ],
+          );
+        },
       ),
       barrierDismissible: false,
     );
   }
+
 
   int _getInterviewDurationInMinutes({
     required String difficulty,
@@ -225,19 +333,19 @@ class _InterviewScreenState extends State<InterviewScreen> {
 
     switch (difficulty.toLowerCase()) {
       case 'easy':
-        minutesPerQuestion = 2;
-        break;
-
-      case 'medium':
-        minutesPerQuestion = 3;
-        break;
-
-      case 'hard':
         minutesPerQuestion = 4;
         break;
 
+      case 'medium':
+        minutesPerQuestion = 6;
+        break;
+
+      case 'hard':
+        minutesPerQuestion = 8;
+        break;
+
       default:
-        minutesPerQuestion = 3;
+        minutesPerQuestion = 6;
     }
 
     return questionCount * minutesPerQuestion;
@@ -294,15 +402,15 @@ class _InterviewScreenState extends State<InterviewScreen> {
   }
 
   void _showError(String message) {
-    if (message.isEmpty) {
-      return;
-    }
+    if (message.isEmpty) return;
 
-    Get.snackbar(
-      'Something went wrong',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
+    _showAppSnackbar(
+      title: 'Something went wrong',
+      message: message,
+      icon: Icons.error_rounded,
+      accentColor: const Color(0xFFFF7373),
+      backgroundColor: const Color(0xFF402529),
+      duration: const Duration(seconds: 7),
     );
   }
 
@@ -317,9 +425,11 @@ class _InterviewScreenState extends State<InterviewScreen> {
                 return InterviewErrorState(
                   message:
                   controller.errorMessage.value,
-                  onRetry: () async {
+                  onRetry: controller.canRetryGeneration
+                      ? () async {
                     await controller.generateQuestions();
-                  },
+                  }
+                      : null,
                   onExit: () {
                     Get.back();
                   },
@@ -1018,29 +1128,70 @@ class _InterviewScreenState extends State<InterviewScreen> {
     );
   }
 
+
   Future<void> _showExitDialog() async {
-    final shouldExit =
-    await Get.dialog<bool>(
+    final shouldExit = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text(
-          'Leave interview?',
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
         ),
+        title: const Text('Leave interview?'),
         content: const Text(
           'Your current interview progress may be lost.',
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(
+          24, 12, 24, 24,
+        ),
         actions: [
-          TextButton(
-            onPressed: () =>
-                Get.back(result: false),
-            child: const Text('Stay'),
-          ),
-          ElevatedButton(
-            onPressed: () =>
-                Get.back(result: true),
-            child: const Text('Leave'),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Get.back(result: false);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Stay'),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Get.back(result: true);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Leave'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
+      barrierDismissible: false,
     );
 
     if (shouldExit == true) {

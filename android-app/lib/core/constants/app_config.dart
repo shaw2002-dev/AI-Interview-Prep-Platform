@@ -5,7 +5,7 @@ class AppConfig {
   ///
   /// Keep this TRUE while the ML service
   /// is not available.
-  static const bool useMockInterviewData = true;
+  static const bool useMockInterviewData = false;
 
   /// Maximum number of attempts when
   /// retrying an ML/backend request.

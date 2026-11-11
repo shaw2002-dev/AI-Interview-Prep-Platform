@@ -192,81 +192,97 @@ class _ProfileScreenState
     );
   }
 
+
   Future<void> _handleLogout() async {
-    final confirmed =
-    await Get.dialog<bool>(
+    final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text(
-          'Logout?',
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
         ),
+        title: const Text('Logout?'),
         content: const Text(
           'Are you sure you want to sign out of your account?',
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(
+          24, 12, 24, 24,
+        ),
         actions: [
-          TextButton(
-            onPressed: () {
-              Get.back(result: false);
-            },
-            child: const Text(
-              'Cancel',
-            ),
-          ),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Get.back(result: false);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+              ),
 
-          ElevatedButton(
-            onPressed: () {
-              Get.back(result: true);
-            },
-            child: const Text(
-              'Logout',
-            ),
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Get.back(result: true);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Logout'),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
+      barrierDismissible: false,
     );
 
     if (confirmed != true) {
       return;
     }
 
-    final authController =
-    Get.find<AuthController>();
-
+    final authController = Get.find<AuthController>();
     await authController.logout();
   }
 
+
+
   Widget _buildHeader() {
-    return Row(
+    return const Row(
       children: [
-        IconButton(
-          onPressed: () => Get.back(),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-          ),
-          style: IconButton.styleFrom(
-            backgroundColor:
-            Colors.white,
-            foregroundColor:
-            AppColors.textPrimary,
-          ),
-        ),
-
-        const SizedBox(width: 12),
-
-        const Expanded(
+        Expanded(
           child: Column(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'My Profile',
-                style:
-                AppTextStyles.heading1,
+                style: AppTextStyles.heading1,
               ),
               SizedBox(height: 5),
               Text(
                 'Manage your account information.',
-                style:
-                AppTextStyles.body,
+                style: AppTextStyles.body,
               ),
             ],
           ),

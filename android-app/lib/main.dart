@@ -36,8 +36,38 @@ void main() {
   runApp(const AIInterviewPrepApp());
 }
 
-class AIInterviewPrepApp extends StatelessWidget {
+class AIInterviewPrepApp extends StatefulWidget {
   const AIInterviewPrepApp({super.key});
+
+  @override
+  State<AIInterviewPrepApp> createState() =>
+      _AIInterviewPrepAppState();
+}
+
+class _AIInterviewPrepAppState extends State<AIInterviewPrepApp>
+    with WidgetsBindingObserver {
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (Get.isRegistered<AuthController>()) {
+        Get.find<AuthController>().handleAppResumed();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

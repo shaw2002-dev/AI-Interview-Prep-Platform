@@ -21,6 +21,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool obscurePassword = true;
 
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      controller.clearSignupForm();
+      controller.clearError();
+    });
+  }
+
+
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) {
       return;

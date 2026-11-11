@@ -45,6 +45,72 @@ class _PersonalInformationScreenState
     super.dispose();
   }
 
+
+  void _showProfileSnackbar({
+    required String title,
+    required String message,
+    required IconData icon,
+    required Color accentColor,
+    required Color backgroundColor,
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    if (message.isEmpty) return;
+
+    Get.closeCurrentSnackbar();
+
+    Get.snackbar(
+      '',
+      '',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: backgroundColor,
+      colorText: Colors.white,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 16,
+      ),
+      borderRadius: 18,
+      duration: duration,
+      animationDuration: const Duration(milliseconds: 350),
+      forwardAnimationCurve: Curves.easeOutCubic,
+      reverseAnimationCurve: Curves.easeInCubic,
+      isDismissible: true,
+      dismissDirection: DismissDirection.horizontal,
+      icon: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Icon(
+          icon,
+          color: accentColor,
+          size: 28,
+        ),
+      ),
+      titleText: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      messageText: Text(
+        message,
+        style: const TextStyle(
+          color: Color(0xFFE2E8F0),
+          fontSize: 13,
+          height: 1.4,
+        ),
+      ),
+      boxShadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.18),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -200,11 +266,12 @@ class _PersonalInformationScreenState
                   nameController.text.trim();
 
                   if (name.length < 2) {
-                    Get.snackbar(
-                      'Invalid Name',
-                      'Name must contain at least 2 characters.',
-                      snackPosition:
-                      SnackPosition.BOTTOM,
+                    _showProfileSnackbar(
+                      title: 'Invalid Name',
+                      message: 'Name must contain at least 2 characters.',
+                      icon: Icons.person_off_rounded,
+                      accentColor: const Color(0xFFFFC857),
+                      backgroundColor: const Color(0xFF3D321F),
                     );
                     return;
                   }
@@ -214,21 +281,35 @@ class _PersonalInformationScreenState
                     fullName: name,
                   );
 
+
                   if (success) {
-                    Get.snackbar(
-                      'Profile Updated',
-                      'Your name has been updated successfully.',
-                      snackPosition:
-                      SnackPosition.BOTTOM,
-                      duration:
-                      const Duration(seconds: 2),
+                    // Navigate back to the Profile screen.
+                    Get.back();
+
+                    // Wait briefly for the navigation transition.
+                    await Future.delayed(
+                      const Duration(milliseconds: 350),
+                    );
+
+                    // Display success message on the previous screen.
+                    _showProfileSnackbar(
+                      title: 'Profile Updated',
+                      message: 'Your name has been updated successfully.',
+                      icon: Icons.check_circle_rounded,
+                      accentColor: const Color(0xFF65D6A0),
+                      backgroundColor: const Color(0xFF1F3B32),
+                      duration: const Duration(seconds: 3),
                     );
                   } else {
-                    Get.snackbar(
-                      'Update Failed',
-                      controller.errorMessage.value,
-                      snackPosition:
-                      SnackPosition.BOTTOM,
+                    _showProfileSnackbar(
+                      title: 'Update Failed',
+                      message: controller.errorMessage.value.isNotEmpty
+                          ? controller.errorMessage.value
+                          : 'Unable to update your profile. Please try again.',
+                      icon: Icons.error_rounded,
+                      accentColor: const Color(0xFFFF7373),
+                      backgroundColor: const Color(0xFF402529),
+                      duration: const Duration(seconds: 7),
                     );
                   }
                 },

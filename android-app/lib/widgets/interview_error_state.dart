@@ -5,13 +5,13 @@ import '../core/theme/app_colors.dart';
 class InterviewErrorState
     extends StatelessWidget {
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final VoidCallback onExit;
 
   const InterviewErrorState({
     super.key,
     required this.message,
-    required this.onRetry,
+    this.onRetry,
     required this.onExit,
   });
 
@@ -104,19 +104,23 @@ class InterviewErrorState
 
                 const SizedBox(height: 24),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(
-                      Icons.refresh_rounded,
-                    ),
-                    label: const Text(
-                      'Try Again',
+                if (onRetry != null) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: onRetry,
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                      ),
+                      label: const Text(
+                        'Try Again',
+                      ),
                     ),
                   ),
-                ),
+
+                  const SizedBox(height: 10),
+                ],
 
                 const SizedBox(height: 10),
 

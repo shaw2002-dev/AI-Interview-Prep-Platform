@@ -62,6 +62,7 @@ class DashboardModel {
   final double bestScore;
   final int totalQuestionsAnswered;
   final int resumeBasedInterviews;
+  final int targetedInterviews;
 
   final List<RecentInterview> recentInterviews;
   final List<PerformancePoint> performanceTrend;
@@ -75,6 +76,7 @@ class DashboardModel {
     required this.resumeBasedInterviews,
     required this.recentInterviews,
     required this.performanceTrend,
+    required this.targetedInterviews,
   });
 
   factory DashboardModel.fromJson(
@@ -92,6 +94,7 @@ class DashboardModel {
       json['total_questions_answered'] as int,
       resumeBasedInterviews:
       json['resume_based_interviews'] as int,
+      targetedInterviews: json['targeted_interviews'] as int,
       recentInterviews:
       (json['recent_interviews'] as List)
           .map(

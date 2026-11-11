@@ -68,6 +68,11 @@ class InterviewTimer extends GetxService {
     );
   }
 
+  void reset() {
+    stop();
+    remainingSeconds.value = 0;
+  }
+
   String get formattedTime {
     final minutes =
         remainingSeconds.value ~/ 60;

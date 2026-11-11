@@ -11,6 +11,8 @@ class AuthController extends GetxController {
 
   final RxString errorMessage = ''.obs; // this variables helps UI to react automatically.
 
+  final RxBool isSessionInitialized = false.obs;
+
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -20,6 +22,40 @@ class AuthController extends GetxController {
 
   void clearError() {
     errorMessage.value = '';
+  }
+
+  void clearLoginForm() {
+    emailController.clear();
+    passwordController.clear();
+  }
+
+  void clearSignupForm() {
+    fullNameController.clear();
+    registerEmailController.clear();
+    registerPasswordController.clear();
+  }
+
+  void clearAuthForms() {
+    clearLoginForm();
+    clearSignupForm();
+    clearError();
+  }
+
+  Future<void> handleAppResumed() async {
+    if (!isSessionInitialized.value) return;
+
+    final hasToken = await TokenStorage.hasToken();
+
+    if (!hasToken) return;
+
+    final expired = await TokenStorage.isSessionExpired();
+
+    if (expired) {
+      await logout();
+      return;
+    }
+
+    await TokenStorage.updateLastActive();
   }
 
   Future<bool> login() async {
@@ -45,6 +81,8 @@ class AuthController extends GetxController {
         email: email,
         password: password
       );
+
+      isSessionInitialized.value = true;
 
       return true;
     } catch (e) {
@@ -103,6 +141,9 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     await _authService.logout();
 
+    // Clear all authentication form fields.
+    clearAuthForms();
+
     Get.offAllNamed('/login');
   }
 
@@ -111,6 +152,7 @@ class AuthController extends GetxController {
   }
 
   // check whether the JWT token is expired or not
+
   Future<void> checkAuthentication() async {
     try {
       final hasToken = await isLoggedIn();
@@ -120,18 +162,27 @@ class AuthController extends GetxController {
         return;
       }
 
-      final tokenValid =
-      await _authService.validateToken();
+      // Check whether the user has been inactive for 48 hours.
+      final sessionExpired = await TokenStorage.isSessionExpired();
+
+      if (sessionExpired) {
+        await logout();
+        return;
+      }
+
+      // Update activity time only after confirming the session is valid.
+      await TokenStorage.updateLastActive();
+
+      // Validate the JWT token with the backend.
+      final tokenValid = await _authService.validateToken();
 
       if (tokenValid) {
         Get.offAllNamed('/home');
       } else {
-        await TokenStorage.removeToken();
-        Get.offAllNamed('/login');
+        await logout();
       }
     } catch (e) {
-      await TokenStorage.removeToken();
-      Get.offAllNamed('/login');
+      await logout();
     }
   }
 

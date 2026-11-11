@@ -22,8 +22,7 @@ class InterviewHistoryItem {
       id: json['id'] as String,
       jobRole: json['job_role'] as String,
       difficulty: json['difficulty'] as String,
-      totalQuestions:
-      json['total_questions'] as int,
+      totalQuestions: json['total_questions'] as int? ?? 0,
       status: json['status'] as String,
       createdAt: DateTime.parse(
         json['created_at'] as String,
