@@ -16,6 +16,7 @@ class DashboardResponse(BaseModel):
     best_score: float
     total_questions_answered: int
     resume_based_interviews: int
+    targeted_interviews: int
     recent_interviews: list[RecentInterview]
     performance_trend: list[PerformancePoint]
     

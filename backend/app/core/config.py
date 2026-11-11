@@ -17,4 +17,3 @@ ALGORITHM = os.getenv("ALGORITHM")
 
 ACCESS_TOKEN_EXPIRE = int(os.getenv("ACCESS_TOKEN_EXPIRE"))
 
-ML_API = os.getenv("ML_API")
