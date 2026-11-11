@@ -3,11 +3,22 @@ from pydantic import BaseModel, Field
 from typing import List
 
 class CreateInterviewRequest(BaseModel):
-    job_role: str = Field(..., min_length=2, max_length=100)
-    
-    difficulty: str = Field(...,pattern="^(Easy|Medium|Hard)$")
-    
-    total_questions: int = Field(..., ge=1, le=20)
+    job_role: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+
+    difficulty: str = Field(
+        ...,
+        pattern="^(Easy|Medium|Hard)$"
+    )
+
+    total_questions: int = Field(
+        ...,
+        ge=1,
+        le=20
+    )
     
 # this class is used to define the structure of the response that will be sent back to the client when an interview is created.
 # It includes fields for the interview ID, job role, difficulty level, total number of questions, status, and creation timestamp.
@@ -23,6 +34,7 @@ class InterviewHistoryResponse(BaseModel):
     id: str
     job_role: str
     difficulty: str
+    total_questions: int
     status: str
     created_at: datetime
     

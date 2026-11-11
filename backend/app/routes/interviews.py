@@ -56,6 +56,14 @@ async def get_interviews(
         current_user
     )
     
+@router.get("/active")
+async def get_active_interview(
+    current_user: dict = Depends(get_current_user)
+):
+    return await InterviewService.get_active_interview(
+        current_user
+    )
+    
 @router.get(
     "/{interview_id}", # this is path parameter. Ex- 68876dbih75hkjo98796
     response_model=InterviewDetailResponse

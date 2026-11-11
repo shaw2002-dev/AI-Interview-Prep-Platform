@@ -16,12 +16,15 @@ class DashboardService:
         
         interviews = await db.interviews.find(
             {
-                "user_email": current_user["email"] # Only the logged-in users's interviews are retrieved.
+                "user_email": current_user["email"],
+                "status": {
+                    "$in": ["in_progress", "completed", "expired"]
+                }
             }
         ).sort(
-            "created_at",-1 # this will give us the newest first
+            "created_at", -1
         ).to_list(
-            length = None
+            length=None
         )
         
         total_interviews = len(interviews)
@@ -54,20 +57,29 @@ class DashboardService:
             if question.get("answer")
         )
         
+        # Count only completed resume-based interviews
+        
         resume_based_interviews = sum(
             1
-            for interview in interviews
+            for interview in completed_interviews
             if interview.get("interview_type") == "resume_based"
+        )
+
+       # Count only completed targeted interviews
+        targeted_interviews = sum(
+            1
+            for interview in completed_interviews
+            if interview.get("interview_type") == "targeted"
         )
         
         recent_interviews = [
-            RecentInterview (
-                id = str(interview["_id"]),
-                job_role = interview["job_role"],
-                difficulty = interview["difficulty"],
-                status = interview["status"],
-                percentage = interview.get("percentage"),
-                created_at = interview["created_at"]
+            RecentInterview(
+                id=str(interview["_id"]),
+                job_role=interview.get("job_role") or "General Interview",
+                difficulty=interview.get("difficulty") or "Not specified",
+                status=interview.get("status") or "unknown",
+                percentage=interview.get("percentage"),
+                created_at=interview["created_at"]
             )
             for interview in interviews[:5] # Show us the latest 5 interviews
         ]
@@ -91,6 +103,7 @@ class DashboardService:
             best_score = best_score,
             total_questions_answered = total_questions_answered,
             resume_based_interviews = resume_based_interviews,
+            targeted_interviews = targeted_interviews,
             recent_interviews = recent_interviews,
             performance_trend = performance_trend
         )
