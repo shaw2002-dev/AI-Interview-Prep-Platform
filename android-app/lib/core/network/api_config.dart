@@ -1,7 +1,7 @@
 class ApiConfig {
   ApiConfig._();
 
-  static const String baseUrl = 'http://10.56.132.93:8000';
+  static const String baseUrl = 'http://10.64.99.93:8000';
 
   static const String apiPrefix = '';
 

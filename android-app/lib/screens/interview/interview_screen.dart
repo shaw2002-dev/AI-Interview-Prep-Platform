@@ -136,7 +136,7 @@ class _InterviewScreenState extends State<InterviewScreen> {
     Get.snackbar(
       '',
       '',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: backgroundColor,
       colorText: Colors.white,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
