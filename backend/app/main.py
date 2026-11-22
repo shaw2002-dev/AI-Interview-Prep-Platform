@@ -30,7 +30,13 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origins=[
+        "http://localhost:5000",
+        "http://localhost:7357",
+        "http://127.0.0.1:5000",
+        "http://127.0.0.1:7357",
+        "https://ai-interview-prep-platform-d09b.onrender.com",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
