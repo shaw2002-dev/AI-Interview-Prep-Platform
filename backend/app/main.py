@@ -40,10 +40,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-<<<<<<< HEAD
-
-=======
->>>>>>> 0867240 (Configure CORS for Flutter web)
 
 app.include_router(auth_router)
 app.include_router(users_router)
