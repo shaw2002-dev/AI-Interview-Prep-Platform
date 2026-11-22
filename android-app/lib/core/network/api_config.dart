@@ -1,7 +1,7 @@
 class ApiConfig {
   ApiConfig._();
 
-  static const String baseUrl = 'http://10.64.99.93:8000';
+  static const String baseUrl = 'https://ai-interview-prep-platform-ce6f.onrender.com';
 
   static const String apiPrefix = '';
 
